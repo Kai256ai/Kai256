@@ -14,6 +14,11 @@ class ValidationTests(unittest.TestCase):
             MathematicalDJ().update([Task("t", 1)], [Node("n", 2, 1, 1, 1)], float("nan"))
     def test_scheduler_rejects_zero_budget(self):
         with self.assertRaises(ValidationError): node_schedule([], 1, budget=0)
+    def test_scheduler_rejects_invalid_job_numbers(self):
+        with self.assertRaises(ValidationError): node_schedule([("t", -1, 3)], 1)
+    def test_orchestrator_rejects_zero_node_budget(self):
+        with self.assertRaises(ValidationError):
+            Orchestrator([Node("n", 1, 1, 1, 1)], node_budget=0)
 
 class SchedulingTests(unittest.TestCase):
     def test_single_lane_edf(self):
