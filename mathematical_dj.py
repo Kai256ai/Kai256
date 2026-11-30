@@ -157,6 +157,9 @@ def node_schedule(jobs: Sequence[Job], lanes: int, ops: Optional[OpCounter] = No
     _int("budget", budget)
     js = sorted(jobs, key=lambda j: (j[2], j[0]))
     for tid, dur, dl in js:
+        _id("job.task_id", tid)
+        _num("job.duration_ms", dur, strict=True)
+        _num("job.deadline_ms", dl, allow_inf=True)
         ops.add("scheduler")
         if dur > dl + EPS:
             return Verdict.INFEASIBLE, f"job of {tid} ({dur:g} ms) is longer than its deadline {dl:g}", {}
@@ -529,6 +532,7 @@ class MathematicalDJ:
     def update(self, tasks: Sequence[Task], nodes: Sequence[Node], now_ms: float,
                ops: Optional[OpCounter] = None) -> DJResult:
         ops = ops or OpCounter()
+        validate_instance(tasks, nodes)
         _num("now_ms", now_ms)
         decks, changes = {}, []
         live = {t.task_id for t in tasks}
@@ -647,6 +651,9 @@ class Orchestrator:
                  explorer: Optional[Explorer] = None, knowledge: Optional[KnowledgeBase] = None,
                  exact_max_visits: Optional[int] = None, node_budget: int = 2_000):
         validate_instance((), nodes)
+        _int("node_budget", node_budget)
+        if exact_max_visits is not None:
+            _int("exact_max_visits", exact_max_visits)
         self.nodes = tuple(nodes)
         self.w = weights or CostWeights()
         self.kb = knowledge if knowledge is not None else KnowledgeBase()
