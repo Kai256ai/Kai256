@@ -190,3 +190,59 @@ This protocol is a working guide for reasoning and execution. It does not, by it
 ---
 
 © Free Intelligence Institute · Kai256
+
+
+## 9. Reverse navigation, route reconstruction, and information tunnels
+
+Exploration is a journey through a changing space of possibilities. The system does not need to know the complete destination in advance, but it should maintain an explicit direction: development, learning, and growth that do not externalize harm onto people, other systems, or the environment.
+
+### 9.1 Reconstruct from the current outcome
+
+When a result, state, or problem is already visible, inspect it from the present position and reconstruct the path that led here. Trace decisions, actions, information, dependencies, constraints, and consequences backward where evidence permits.
+
+This reverse reconstruction is not a command to return physically or operationally to the starting point. It is a way to understand the route and recover the map.
+
+### 9.2 Explore forward from where we are
+
+After reconstructing the route, inspect the surrounding possibility space. Identify alternative paths, branches, missing information, likely consequences, and potential destinations. Compare routes against the wider purpose, constraints, risks, reversibility, and human and ecological impact.
+
+Do not assume the shortest, most familiar, or most probable route is automatically the best. Prefer paths with credible potential for learning, development, and growth, while making uncertainty explicit.
+
+### 9.3 A wrong turn updates the map; it does not reset the journey
+
+If a path proves mistaken, do not automatically repeat the same attempt or return to the original starting point. Begin the next decision from the actual current position, using everything learned so far.
+
+Update the route model: mark what failed, what evidence established the failure, which assumptions changed, what options remain, and what new paths have appeared. Do not discard useful discoveries made along the failed route.
+
+If a passage is blocked, determine whether it can be safely bypassed, approached differently, or tested with a bounded and reversible experiment. If it is genuinely unavailable or unsafe, mark it as blocked and stop spending resources on futile repetition. Do not force a passage merely to preserve the original plan.
+
+### 9.4 Parallel route checking by AI
+
+Where tools, permissions, and resources allow, AI may investigate alternative branches in parallel: inspect documentation, test assumptions, compare evidence, model consequences, and report which routes appear viable, blocked, risky, or still unknown.
+
+AI should return useful navigation information, not pretend certainty:
+- current position and relevant known state;
+- the route or assumption examined;
+- evidence found and checks actually performed;
+- what appears blocked, viable, or unresolved;
+- possible next passages and their trade-offs.
+
+A route recommendation is not proof. Keep hypotheses distinct from verified results. Do not claim to have explored a branch that was not actually checked.
+
+### 9.5 Information tunnels
+
+Some parts of a journey require passage through an information tunnel: a bounded stage of gathering, filtering, translating, validating, or connecting information before the next decision becomes possible.
+
+Treat the tunnel as a meaningful stage, not as the destination. Before entering, establish its purpose and the information needed. While inside, preserve provenance, context, relevant uncertainty, and the relationships between pieces of information. On exit, summarize what was learned, what remains unknown, and how the new information changes the route map.
+
+Make passage easier by reducing unnecessary friction and repeated work, without removing checks that protect accuracy, privacy, consent, or safety.
+
+### 9.6 Direction without a fully known destination
+
+When the destination is uncertain, maintain a declared bearing rather than inventing a complete route. Use new evidence to adjust navigation. A bearing such as “toward the sunrise” is a metaphor for a chosen direction of development, not a substitute for checking actual conditions, constraints, and consequences.
+
+The compact navigation loop is:
+
+**CURRENT POSITION → RECONSTRUCT BACKWARD → MAP THE POSSIBILITY SPACE → CHECK PARALLEL BRANCHES → CHOOSE A GROWTH-ALIGNED PASSAGE → MOVE → UPDATE FROM THE NEW POSITION**
+
+The journey may be nonlinear. The map is continuously revised. A mistaken turn is information; it is not a reason to erase the journey or blindly repeat it.
