@@ -1,0 +1,51 @@
+test_budget_exhaustion_is_visible (test_mppe.MPPETests.test_budget_exhaustion_is_visible) ... ok
+test_comparator_nan_is_reported_as_error (test_mppe.MPPETests.test_comparator_nan_is_reported_as_error) ... ok
+test_custom_comparator_out_of_range_is_incomplete_error (test_mppe.MPPETests.test_custom_comparator_out_of_range_is_incomplete_error) ... ok
+test_depth_zero_does_not_compare (test_mppe.MPPETests.test_depth_zero_does_not_compare) ... ok
+test_disjoint_channel_sets_are_reported_as_incomplete_data (test_mppe.MPPETests.test_disjoint_channel_sets_are_reported_as_incomplete_data) ... ok
+test_distinct_origin_groups_are_not_proof_of_independence (test_mppe.MPPETests.test_distinct_origin_groups_are_not_proof_of_independence) ... ok
+test_duplicate_channel_is_rejected (test_mppe.MPPETests.test_duplicate_channel_is_rejected) ... ok
+test_each_projection_requires_registered_evidence (test_mppe.MPPETests.test_each_projection_requires_registered_evidence) ... ok
+test_edge_budget_does_not_charge_reverse_inspection (test_mppe.MPPETests.test_edge_budget_does_not_charge_reverse_inspection) ... ok
+test_empty_neighborhood_analysis_status_is_not_applicable (test_mppe.MPPETests.test_empty_neighborhood_analysis_status_is_not_applicable) ... ok
+test_exact_large_integer_is_allowed (test_mppe.MPPETests.test_exact_large_integer_is_allowed) ... ok
+test_feature_budget_limits_real_comparator_calls (test_mppe.MPPETests.test_feature_budget_limits_real_comparator_calls) ... ok
+test_huge_integer_overflow_is_reported_as_value_error (test_mppe.MPPETests.test_huge_integer_overflow_is_reported_as_value_error) ... ok
+test_identical_keyword_projection (test_mppe.MPPETests.test_identical_keyword_projection) ... ok
+test_incomplete_error_still_exposes_successful_high_feature (test_mppe.MPPETests.test_incomplete_error_still_exposes_successful_high_feature) ... ok
+test_inexact_large_integer_is_rejected (test_mppe.MPPETests.test_inexact_large_integer_is_rejected) ... ok
+test_invalid_thresholds_are_rejected (test_mppe.MPPETests.test_invalid_thresholds_are_rejected) ... ok
+test_known_shared_origin_survives_other_unknown_origins (test_mppe.MPPETests.test_known_shared_origin_survives_other_unknown_origins) ... ok
+test_low_similarity_is_not_no_relation (test_mppe.MPPETests.test_low_similarity_is_not_no_relation) ... ok
+test_min_channels_below_two_rejected (test_mppe.MPPETests.test_min_channels_below_two_rejected) ... ok
+test_min_channels_for_pattern_is_configurable (test_mppe.MPPETests.test_min_channels_for_pattern_is_configurable) ... ok
+test_min_channels_rejects_boolean (test_mppe.MPPETests.test_min_channels_rejects_boolean) ... ok
+test_missing_comparator_is_reported_as_incomplete_data (test_mppe.MPPETests.test_missing_comparator_is_reported_as_incomplete_data) ... ok
+test_nan_and_boolean_numeric_values_are_rejected (test_mppe.MPPETests.test_nan_and_boolean_numeric_values_are_rejected) ... ok
+test_neighborhood_cycle_compares_each_edge_once (test_mppe.MPPETests.test_neighborhood_cycle_compares_each_edge_once) ... ok
+test_neighborhood_separates_traversal_from_pair_analysis (test_mppe.MPPETests.test_neighborhood_separates_traversal_from_pair_analysis) ... ok
+test_no_common_channels_is_unknown (test_mppe.MPPETests.test_no_common_channels_is_unknown) ... ok
+test_no_comparable_data_is_not_no_relation (test_mppe.MPPETests.test_no_comparable_data_is_not_no_relation) ... ok
+test_no_edges_incident_to_root_reason (test_mppe.MPPETests.test_no_edges_incident_to_root_reason) ... ok
+test_numeric_opposite_sign_overflow_is_scaled_before_subtraction (test_mppe.MPPETests.test_numeric_opposite_sign_overflow_is_scaled_before_subtraction) ... ok
+test_numeric_scale_has_explicit_effect (test_mppe.MPPETests.test_numeric_scale_has_explicit_effect) ... ok
+test_numeric_units_must_match (test_mppe.MPPETests.test_numeric_units_must_match) ... ok
+test_one_sided_channel_is_incomplete_data (test_mppe.MPPETests.test_one_sided_channel_is_incomplete_data) ... ok
+test_pair_budget_exhaustion_does_not_spend_extra_edge_budget (test_mppe.MPPETests.test_pair_budget_exhaustion_does_not_spend_extra_edge_budget) ... ok
+test_pair_can_be_repeated_after_adding_projection (test_mppe.MPPETests.test_pair_can_be_repeated_after_adding_projection) ... ok
+test_pair_output_declares_schema_and_pattern_threshold (test_mppe.MPPETests.test_pair_output_declares_schema_and_pattern_threshold) ... ok
+test_pattern_candidate_requires_two_high_channels (test_mppe.MPPETests.test_pattern_candidate_requires_two_high_channels) ... ok
+test_repeated_source_within_one_side_is_not_shared_across_sides (test_mppe.MPPETests.test_repeated_source_within_one_side_is_not_shared_across_sides) ... ok
+test_same_evidence_id_is_shared_even_when_origin_group_is_none (test_mppe.MPPETests.test_same_evidence_id_is_shared_even_when_origin_group_is_none) ... ok
+test_same_evidence_record_on_both_sides_is_shared_origin (test_mppe.MPPETests.test_same_evidence_record_on_both_sides_is_shared_origin) ... ok
+test_signals_by_type_helper (test_mppe.MPPETests.test_signals_by_type_helper) ... ok
+test_single_high_phonetic_channel_is_sounds_like (test_mppe.MPPETests.test_single_high_phonetic_channel_is_sounds_like) ... ok
+test_summary_lists_types_without_comparator (test_mppe.MPPETests.test_summary_lists_types_without_comparator) ... ok
+test_unknown_object_is_not_silently_treated_as_no_relation (test_mppe.MPPETests.test_unknown_object_is_not_silently_treated_as_no_relation) ... ok
+test_unknown_origin_is_not_reported_as_distinct (test_mppe.MPPETests.test_unknown_origin_is_not_reported_as_distinct) ... ok
+test_unrelated_object_does_not_change_provenance (test_mppe.MPPETests.test_unrelated_object_does_not_change_provenance) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.002s
+
+OK
