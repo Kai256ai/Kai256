@@ -1,0 +1,134 @@
+{
+  "schema": "mppe.neighborhood.v2",
+  "engine_version": "0.4.3",
+  "claim_allowed": false,
+  "root_id": "duck_a",
+  "depth": 1,
+  "complete": true,
+  "traversal_complete": true,
+  "all_pair_analyses_complete": false,
+  "reason": "traversal_complete",
+  "pairs": [
+    {
+      "schema": "mppe.pair.v2",
+      "engine_version": "0.4.3",
+      "claim_allowed": false,
+      "object_a": "duck_a",
+      "object_b": "car_a",
+      "status": "INCOMPLETE_DATA",
+      "reason": "no_common_channels; channel coverage differs",
+      "signal": "INCOMPLETE",
+      "descriptive_signal": "NO_COMPARABLE_DATA",
+      "min_channels_for_pattern": 2,
+      "features": [],
+      "skipped": [
+        "label: channel missing on right side",
+        "weight: channel missing on right side",
+        "wheels: channel missing on left side"
+      ],
+      "provenance_status": "NOT_APPLICABLE",
+      "provenance_note": "No comparison performed.",
+      "limitations": [
+        "Scores are similarities, not probabilities.",
+        "Low similarity does not prove no relationship.",
+        "Declared origin groups do not prove independence.",
+        "MULTI_PROJECTION_PATTERN_CANDIDATE is descriptive, not significance.",
+        "UNEXPECTED requires an explicit reference model and is not inferred here.",
+        "2D/3D/5D/7D are analytical perspectives, not physical dimensions.",
+        "Provenance is a declaration check, not reverse projection.",
+        "INCOMPLETE means data coverage or execution was incomplete; inspect descriptive_signal for features already compared.",
+        "MULTI_PROJECTION_PATTERN_CANDIDATE counts high-scoring channels; channels may be dependent or duplicated.",
+        "Channels present on only one side are reported as missing coverage, not as negative evidence."
+      ]
+    },
+    {
+      "schema": "mppe.pair.v2",
+      "engine_version": "0.4.3",
+      "claim_allowed": false,
+      "object_a": "duck_a",
+      "object_b": "duck_b",
+      "status": "COMPLETE",
+      "reason": "all_shared_channels_compared; see individual feature scores",
+      "signal": "LOOKS_LIKE",
+      "descriptive_signal": "LOOKS_LIKE",
+      "min_channels_for_pattern": 2,
+      "features": [
+        {
+          "channel": "label",
+          "ptype": "keyword",
+          "space": "english-label-v1",
+          "comparator_id": "normalized-bigram-jaccard-v1",
+          "projection_a": "p_a_name",
+          "projection_b": "p_b_name",
+          "evidence_a": "source_a",
+          "evidence_b": "source_b",
+          "score": 1.0,
+          "band": "HIGH",
+          "perspective_a": "360_global",
+          "perspective_b": "360_global"
+        },
+        {
+          "channel": "weight",
+          "ptype": "numeric",
+          "space": "measured-mass-v1",
+          "comparator_id": "numeric-scaled-distance-v1",
+          "projection_a": "p_a_weight",
+          "projection_b": "p_b_weight",
+          "evidence_a": "source_a",
+          "evidence_b": "source_b",
+          "score": 0.6666666666666666,
+          "band": "INTERMEDIATE",
+          "perspective_a": "360_global",
+          "perspective_b": "360_global"
+        }
+      ],
+      "skipped": [],
+      "provenance_status": "DISTINCT_DECLARED_ORIGINS",
+      "provenance_note": "Left and right sides declare different origin groups; this does not prove independence.",
+      "limitations": [
+        "Scores are similarities, not probabilities.",
+        "Low similarity does not prove no relationship.",
+        "Declared origin groups do not prove independence.",
+        "MULTI_PROJECTION_PATTERN_CANDIDATE is descriptive, not significance.",
+        "UNEXPECTED requires an explicit reference model and is not inferred here.",
+        "2D/3D/5D/7D are analytical perspectives, not physical dimensions.",
+        "Provenance is a declaration check, not reverse projection.",
+        "INCOMPLETE means data coverage or execution was incomplete; inspect descriptive_signal for features already compared.",
+        "MULTI_PROJECTION_PATTERN_CANDIDATE counts high-scoring channels; channels may be dependent or duplicated.",
+        "Channels present on only one side are reported as missing coverage, not as negative evidence."
+      ]
+    }
+  ],
+  "traversed_relations": [
+    {
+      "object_a": "duck_a",
+      "object_b": "car_a",
+      "evidence_id": "relation_source"
+    },
+    {
+      "object_a": "duck_a",
+      "object_b": "duck_b",
+      "evidence_id": "relation_source"
+    }
+  ],
+  "budget": {
+    "pairs_used": 2,
+    "feature_comparisons_used": 2,
+    "edges_inspected": 2,
+    "pairs_left": 198,
+    "feature_comparisons_left": 998,
+    "edges_left": 1998
+  },
+  "limitations": [
+    "Scores are similarities, not probabilities.",
+    "Low similarity does not prove no relationship.",
+    "Declared origin groups do not prove independence.",
+    "MULTI_PROJECTION_PATTERN_CANDIDATE is descriptive, not significance.",
+    "UNEXPECTED requires an explicit reference model and is not inferred here.",
+    "2D/3D/5D/7D are analytical perspectives, not physical dimensions.",
+    "Provenance is a declaration check, not reverse projection.",
+    "INCOMPLETE means data coverage or execution was incomplete; inspect descriptive_signal for features already compared.",
+    "MULTI_PROJECTION_PATTERN_CANDIDATE counts high-scoring channels; channels may be dependent or duplicated.",
+    "Channels present on only one side are reported as missing coverage, not as negative evidence."
+  ]
+}
