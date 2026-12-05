@@ -1,0 +1,18 @@
+{
+  "free_will.py": {
+    "bytes": 35200,
+    "sha256": "c964662a565634580cf3b5985a3cbaeb18a99d353c69ad3894077edd4fe31de4"
+  },
+  "test_free_will.py": {
+    "bytes": 13404,
+    "sha256": "9722007df7ef2355f9fbd96dfb9bf98bb2e7d0589003a33d88bd16e2710b81fa"
+  },
+  "README_FREE_WILL_AGENCY.md": {
+    "bytes": 7680,
+    "sha256": "18f8ce7b0f9a091cc1d272beb8fec19cf4341c5859de4da5bc5f925fb1c0b684"
+  },
+  "KAI256_FREE_WILL_AGENCY_v0.4.0.zip": {
+    "bytes": 15031,
+    "sha256": "4a0a6ffbd1b5115b642b54db9b6171b6e5efdaff54c73be24788819bdd43cd53"
+  }
+}
