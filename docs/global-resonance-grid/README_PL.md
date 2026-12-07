@@ -20,8 +20,8 @@ Warstwa koordynacyjna dla wielu niezależnych projekcji. Łączy ich wyniki we w
 ## Uruchomienie
 
 ```bash
-python -m py_compile global_resonance_grid.py test_global_resonance_grid.py
-python -m unittest -v test_global_resonance_grid
+python -m py_compile global_resonance_grid.py tests/test_global_resonance_grid.py
+python -m unittest discover -s tests -v
 python global_resonance_grid.py
 ```
 
