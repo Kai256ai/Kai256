@@ -191,8 +191,8 @@ Testy v0.2.0 obejmują zachowanie projekcji bez uśredniania, ochronę UNKNOWN/U
 Uruchomienie:
 
 ```bash
-python -m py_compile global_resonance_grid.py test_global_resonance_grid.py
-python -m unittest -v test_global_resonance_grid
+python -m py_compile global_resonance_grid.py tests/test_global_resonance_grid.py
+python -m unittest discover -s tests -v
 python global_resonance_grid.py
 ```
 
