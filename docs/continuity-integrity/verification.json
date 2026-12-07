@@ -1,1 +1,12 @@
-The requested file reference is not currently visible. Use files.search or files.list to rediscover the file, then retry with a returned ref_id or file_id.
+{
+  "version": "0.4.0",
+  "report_schema": "kai256.continuity_integrity.report.v3",
+  "python_runtime": "3.13.5",
+  "py_compile": "PASS",
+  "unittest": "PASS",
+  "tests_passed": 56,
+  "demo": "PASS",
+  "integration_pif": "NOT_IMPLEMENTED",
+  "integration_mppe": "NOT_IMPLEMENTED",
+  "python_3_10_runtime_verified": false
+}
