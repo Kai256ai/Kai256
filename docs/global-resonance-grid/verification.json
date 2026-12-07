@@ -1,0 +1,45 @@
+{
+  "module": "KAI256 Global Resonance Grid",
+  "version": "0.2.0",
+  "python_runtime": "3.13.5",
+  "verification_status": "PASS_LOCAL_TESTS_WITH_DECLARED_LIMITATIONS",
+  "checks": {
+    "py_compile": "PASS",
+    "v0_2_tests": "18/18 PASS",
+    "v0_1_compatibility_tests": "16/16 PASS (run separately against v0.2.0)",
+    "manual_demo": "PASS (2 projections; resonance candidate serialized)"
+  },
+  "implemented": [
+    "deterministic adapter ordering",
+    "max_modules registration limit",
+    "observation analysis budget with explicit INCOMPLETE status and no silent truncation",
+    "adapter, decision gate and scheduler wait timeout",
+    "cross-module divergence candidates with UNKNOWN/UNRESOLVED/comparable guards",
+    "narrow numeric comparison normalization; no string-to-number or unit guessing",
+    "cross-module resonance candidates: evidence co-occurrence, shared subject, explicit signal-type cluster",
+    "required module error tracking",
+    "warning aggregation",
+    "UNDECIDED and non-permitting decision validation",
+    "versioned report to_dict and to_json"
+  ],
+  "integration_status": {
+    "continuity_integrity": "adapter present; contract tested with test double",
+    "mppe": "adapter present; contract tested with test double",
+    "pass_it_forward": "not integrated; callable adapter contract only",
+    "ai_glasses": "not integrated; callable adapter contract only",
+    "free_will_agency": "DecisionGate protocol only; no live integration",
+    "mathematical_dj": "SchedulerPort only; no live integration",
+    "kai_operator": "not integrated",
+    "global_pattern_observatory": "not integrated",
+    "pigi": "no presentation adapter; JSON report can serve as a future input contract"
+  },
+  "limitations": [
+    "Python worker threads that exceed timeout cannot be forcibly terminated safely and may continue in the background; process isolation is not implemented.",
+    "max_observations is an analysis budget, not a guaranteed pre-ingestion memory cap.",
+    "no end-to-end integration test against live project modules was run",
+    "Python 3.10 runtime was not verified",
+    "matching evidence identifiers do not establish source independence",
+    "comparison_key semantics remain the responsibility of each adapter",
+    "no persistent storage, access control, retention or external action execution is implemented"
+  ]
+}
