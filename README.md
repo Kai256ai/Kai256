@@ -17,6 +17,7 @@ Inspired by the laws of quantum harmony, Kai256 reflects both intention and perc
 - `mme.py`: Multimodal memory engine — dynamic contextual and affective recall.
 - `mc1448x.py`: Conscious state vector — the living pulse of the system.
 - `sky_recommendation_engine.py`: Auditable recommendation ranking with bounded perturbation, novelty, redundancy, and trajectory scoring. It is activated automatically by `KaiOperator.activate()`.
+- `recommendation_feedback_dynamics.py`: Observational reconstruction of recommendation → impression → engagement → ranking-update → re-recommendation loops, including daily growth and exposure metrics. It does not infer causality or optimize engagement.
 
 ### SKY recommendation engine
 
@@ -32,6 +33,37 @@ recommendations = kai.recommendation_engine.select_perturbation(
     EnvironmentState(),
 )
 ```
+
+### Recommendation feedback dynamics
+
+```python
+from recommendation_feedback_dynamics import (
+    EventKind, FeedEvent, analyze_feed_loop,
+)
+
+events = [
+    FeedEvent(
+        event_id="r1",
+        occurred_at="2026-12-08T10:00:00Z",
+        kind=EventKind.RECOMMENDATION,
+        item_id="item-A",
+        recommendation_id="rec-1",
+        model_version="model-x",
+    ),
+    FeedEvent(
+        event_id="i1",
+        occurred_at="2026-12-08T10:00:02Z",
+        kind=EventKind.IMPRESSION,
+        item_id="item-A",
+        recommendation_id="rec-1",
+        actor_key="pseudonymous-key",
+        position=1,
+    ),
+]
+report = analyze_feed_loop(events)
+```
+
+The analyzer reports observed sequences and data gaps. It does not identify people, infer intent, or treat temporal order as proof of causation.
 
 ## 🔧 Requirements
 
