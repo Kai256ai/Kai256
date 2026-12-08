@@ -9,7 +9,7 @@ Python >= 3.10; standard library only.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Iterable, Optional
@@ -107,10 +107,13 @@ class RecommendationFeedbackAnalyzer:
         ranking_updates = [e for e in ordered if e.kind is EventKind.RANKING_UPDATE]
         reshares = [e for e in ordered if e.kind is EventKind.RESHARE]
 
-        rec_by_id = {
-            e.recommendation_id: e for e in recommendations
-            if e.recommendation_id is not None
-        }
+        rec_by_id: dict[str, FeedEvent] = {}
+        for event in recommendations:
+            if event.recommendation_id is None:
+                continue
+            if event.recommendation_id in rec_by_id:
+                raise ValueError(f"duplicate recommendation_id: {event.recommendation_id}")
+            rec_by_id[event.recommendation_id] = event
         impressions_by_rec: dict[str, list[FeedEvent]] = defaultdict(list)
         engagements_by_rec: dict[str, list[FeedEvent]] = defaultdict(list)
         for event in impressions:
@@ -131,6 +134,19 @@ class RecommendationFeedbackAnalyzer:
             and impressions_by_rec.get(e.recommendation_id)
             and any(times[e.event_id] >= times[i.event_id]
                     for i in impressions_by_rec[e.recommendation_id])
+        )
+        recommendations_with_impression = sum(
+            1 for rec_id, rec in rec_by_id.items()
+            if any(times[i.event_id] >= times[rec.event_id]
+                   for i in impressions_by_rec.get(rec_id, []))
+        )
+        impressions_with_engagement = sum(
+            1 for impression in impressions
+            if impression.recommendation_id in engagements_by_rec
+            and any(
+                times[engagement.event_id] >= times[impression.event_id]
+                for engagement in engagements_by_rec[impression.recommendation_id]
+            )
         )
 
         # A closed observed loop requires: recommendation -> impression ->
@@ -222,8 +238,10 @@ class RecommendationFeedbackAnalyzer:
                 "recommendations": recommendation_count,
                 "impressions": impression_count,
                 "matched_impressions": matched_impressions,
+                "recommendations_with_impression": recommendations_with_impression,
                 "engagements": engagement_count,
                 "matched_engagements": matched_engagements,
+                "impressions_with_engagement": impressions_with_engagement,
                 "ranking_updates": len(ranking_updates),
                 "reshares": reshare_count,
                 "unique_items": len(unique_items),
@@ -231,11 +249,11 @@ class RecommendationFeedbackAnalyzer:
             },
             "rates": {
                 "recommendation_to_impression": (
-                    matched_impressions / recommendation_count
+                    recommendations_with_impression / recommendation_count
                     if recommendation_count else None
                 ),
                 "impression_to_engagement": (
-                    matched_engagements / impression_count
+                    impressions_with_engagement / impression_count
                     if impression_count else None
                 ),
                 "reshare_per_impression": (
