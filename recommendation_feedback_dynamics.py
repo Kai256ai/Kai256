@@ -214,10 +214,15 @@ class RecommendationFeedbackAnalyzer:
                 day = times[event.event_id].date().isoformat()
                 daily_counts[day][event.kind.value.lower()] += 1
                 daily_items[day].add(event.item_id)
+            seen_items: set[str] = set()
             for day in sorted(daily_counts):
+                new_items = daily_items[day] - seen_items
+                seen_items.update(daily_items[day])
                 daily[day] = {
                     **dict(daily_counts[day]),
                     "unique_items": len(daily_items[day]),
+                    "new_unique_items": len(new_items),
+                    "cumulative_unique_items": len(seen_items),
                 }
 
         recommendation_count = len(recommendations)
@@ -275,6 +280,17 @@ class RecommendationFeedbackAnalyzer:
                 }),
             },
             "daily_series": daily,
+            "growth": {
+                "new_unique_items_in_window": (
+                    sum(day["new_unique_items"] for day in daily.values())
+                    if daily else 0
+                ),
+                "cumulative_unique_items_at_window_end": (
+                    next(reversed(daily.values()))["cumulative_unique_items"]
+                    if daily else 0
+                ),
+                "note": "Growth counts newly observed item identifiers, not people or causal impact.",
+            },
             "data_quality": {
                 "missing_parent_event_ids": missing_parent_refs,
                 "chronology_conflict_event_ids": chronology_conflicts,
