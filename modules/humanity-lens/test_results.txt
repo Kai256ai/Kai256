@@ -1,0 +1,19 @@
+test_break (test_humanity_timeline.Tests.test_break) ... ok
+test_conflict (test_humanity_timeline.Tests.test_conflict) ... ok
+test_consistent (test_humanity_timeline.Tests.test_consistent) ... ok
+test_empty (test_humanity_timeline.Tests.test_empty) ... ok
+test_graph (test_humanity_timeline.Tests.test_graph) ... ok
+test_improvement (test_humanity_timeline.Tests.test_improvement) ... ok
+test_isolation (test_humanity_timeline.Tests.test_isolation) ... ok
+test_json (test_humanity_timeline.Tests.test_json) ... ok
+test_missing_evidence (test_humanity_timeline.Tests.test_missing_evidence) ... ok
+test_power_unknown (test_humanity_timeline.Tests.test_power_unknown) ... ok
+test_refute (test_humanity_timeline.Tests.test_refute) ... ok
+test_scope (test_humanity_timeline.Tests.test_scope) ... ok
+test_time (test_humanity_timeline.Tests.test_time) ... ok
+test_unverified (test_humanity_timeline.Tests.test_unverified) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
