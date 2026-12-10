@@ -79,12 +79,52 @@ def scan(root):
             "unreferenced_candidates": [n for n,v in files.items() if n not in referenced and not v["test"]],
             "limitations": ["Static import resolution is partial; dynamic imports, from-package symbols and custom search paths may hide connections.", "Unreferenced does not mean unused.", "Identical bytes do not authorize deletion.", "No files modified; runtime activation not established."]}
 
+def explore360(report):
+    """Group error neighborhoods; weights describe exposure, not causality."""
+    graph = defaultdict(set)
+    for edge in report["static_edges"]:
+        a, b = edge["source"], edge["target"]
+        graph[a].add(b)
+        graph[b].add(a)
+    # Broken files are absent from the normal import index.
+    broken = {e["file"] for e in report["syntax_errors"]}
+    for name in broken:
+        key = ".".join(Path(name).with_suffix("").parts)
+        for source, info in report["files"].items():
+            if key in info["imports"]:
+                graph[name].add(source)
+                graph[source].add(name)
+    remaining = set(broken)
+    groups = []
+    while remaining:
+        seed = min(remaining)
+        distances = {seed: 0}
+        queue = [seed]
+        for node in queue:
+            for neighbor in sorted(graph[node]):
+                if neighbor not in distances:
+                    distances[neighbor] = distances[node] + 1
+                    queue.append(neighbor)
+        faults = sorted(broken.intersection(distances))
+        remaining.difference_update(faults)
+        groups.append({
+            "faults": faults,
+            "neighborhood": distances,
+            "exposure_weight": len(distances) - len(faults),
+            "cause_status": "UNKNOWN",
+            "next": "inspect shared dependencies, repair on branch, rerun scan and tests"
+        })
+    return {"groups": sorted(groups, key=lambda g: -g["exposure_weight"]),
+            "mode": "STOP_EXPLORE_RESOLVE_VERIFY",
+            "limitations": "Partial static graph; no automatic repair or causal proof."}
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", default=".")
     args = parser.parse_args()
     report = scan(args.root)
+    report["exploration360"] = explore360(report)
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return int(bool(report["syntax_errors"]))
 
