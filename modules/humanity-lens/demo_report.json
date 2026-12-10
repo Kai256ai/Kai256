@@ -1,0 +1,100 @@
+{
+  "claims": [
+    {
+      "claim": "continuity",
+      "conflicts": [],
+      "evidence": [
+        "after",
+        "baseline",
+        "promise"
+      ],
+      "missing": [],
+      "participant": "user",
+      "perspective": "user",
+      "scope": "voice-test",
+      "verdict": "NO"
+    }
+  ],
+  "consequence_vector": [
+    {
+      "benefits": [],
+      "contributes": [],
+      "costs": [
+        "context reconstruction"
+      ],
+      "evidence": "cost",
+      "exposure": "high",
+      "participant": "user",
+      "perspective": "user",
+      "power": "none",
+      "subject": "voice"
+    }
+  ],
+  "coverage": {
+    "observation_count": 3,
+    "perspectives": [
+      "user"
+    ],
+    "stages": [
+      "baseline",
+      "declaration",
+      "immediate_effect"
+    ]
+  },
+  "graph": {
+    "candidate_paths": [],
+    "edges": []
+  },
+  "limitations": [
+    "Verification flags are supplied by caller, not independently authenticated.",
+    "No causal or legal verdict; no global safety score.",
+    "Missing benefits/costs are unknown, not zero.",
+    "Coverage is descriptive; claim verdicts are scoped.",
+    "No external access or automated enforcement."
+  ],
+  "schema": "humanity-lens/0.4",
+  "signals": [
+    {
+      "code": "DECLARATION_REFUTED",
+      "details": {
+        "claim": "continuity"
+      },
+      "evidence": [
+        "after",
+        "baseline",
+        "promise"
+      ]
+    },
+    {
+      "code": "CONTINUITY_BREAK",
+      "details": {
+        "claim": "continuity"
+      },
+      "evidence": [
+        "after",
+        "baseline",
+        "promise"
+      ]
+    },
+    {
+      "code": "POWER_ASYMMETRY",
+      "details": {
+        "participant": "user"
+      },
+      "evidence": [
+        "cost"
+      ]
+    },
+    {
+      "code": "REPORTED_COST",
+      "details": {
+        "participant": "user",
+        "verified": true
+      },
+      "evidence": [
+        "cost"
+      ]
+    }
+  ],
+  "subject": "voice"
+}
