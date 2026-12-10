@@ -1,4 +1,4 @@
-name: KaiSnake inventory
+name: KaiSnake integration diagnostics
 on:
   push:
   pull_request:
@@ -8,6 +8,7 @@ permissions:
 jobs:
   inventory:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,9 +16,15 @@ jobs:
           python-version: '3.12'
       - name: Scan repository
         run: python tools/kaisnake.py . > kaisnake-report.json
-      - name: Upload diagnostic report
+      - name: Registry tests
+        if: always()
+        run: python -m unittest discover -s tools -p test_kaisnake_runtime.py
+      - name: Runtime diagnostics
+        if: always()
+        run: python tools/kaisnake_runtime.py --execute > kaisnake-runtime.json
+      - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kaisnake-report
-          path: kaisnake-report.json
+          path: kaisnake-*.json
