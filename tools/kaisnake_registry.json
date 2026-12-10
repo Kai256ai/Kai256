@@ -1,0 +1,13 @@
+{
+  "schema": "kaisnake/3.1",
+  "modules": [
+    {
+      "id": "humanity",
+      "path": "tools/kaisnake_humanity_adapter.py",
+      "entry": "create",
+      "probe": "health",
+      "requires": [],
+      "enabled": true
+    }
+  ]
+}
