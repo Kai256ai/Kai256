@@ -2,7 +2,6 @@
 import ast
 import hashlib
 import json
-import subprocess
 import sys
 from pathlib import Path
 from collections import defaultdict
@@ -24,7 +23,7 @@ def scan(root):
             continue
         imports = sorted({n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and not n.level} | {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names})
         relative = sorted({("." * n.level) + (n.module or "") for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level})
-        files[name] = {"imports": imports, "relative_imports": relative, "test": p.name.startswith("test_")}
+        files[name] = {"exports": sorted(n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not n.name.startswith('_')), "sha256": hashlib.sha256(raw).hexdigest(),"imports": imports, "relative_imports": relative, "test": p.name.startswith("test_")}
         hashes[hashlib.sha256(raw).hexdigest()].append(name)
     index = defaultdict(list)
     for name in files:
@@ -40,12 +39,45 @@ def scan(root):
             for target in index.get(imp, []):
                 if target != name:
                     edges.append({"source": name, "target": target})
+    # Resolve relative imports against the containing package.
+    for name, info in files.items():
+        package = list(Path(name).parent.parts)
+        for imp in info["relative_imports"]:
+            level = len(imp) - len(imp.lstrip("."))
+            if level > len(package) + 1:
+                continue
+            base = package[:len(package)-level+1]
+            suffix = imp[level:]
+            key = ".".join(base + ([suffix] if suffix else []))
+            for target in index.get(key, []):
+                if target != name:
+                    edges.append({"source": name, "target": target})
+    edges = [dict(source=s, target=t) for s,t in sorted({(e["source"],e["target"]) for e in edges})]
     referenced = {e["target"] for e in edges}
-    return {"schema": "kaisnake/3.0", "files": files, "syntax_errors": errors,
+    registry = {}
+    for name, info in files.items():
+        incoming = [e["source"] for e in edges if e["target"] == name]
+        outgoing = [e["target"] for e in edges if e["source"] == name]
+        registry[name] = {
+            "id": name, "fingerprint": info["sha256"],
+            "exports": info["exports"], "dependencies": outgoing,
+            "dependents": incoming,
+            "test_references": [n for n in incoming if files[n]["test"]],
+            "status": "STATICALLY_REFERENCED" if incoming else "NO_STATIC_INBOUND",
+            "runtime_status": "UNKNOWN", "test_status": "NOT_RUN",
+            "review": "inspect entry point and dynamic wiring" if not incoming and not info["test"] else "inspect runtime evidence"
+        }
+    unresolved = []
+    for name, info in files.items():
+        for imp in info["imports"]:
+            if imp not in index and imp.split(".")[0] not in sys.stdlib_module_names:
+                unresolved.append({"source": name, "import": imp, "status": "EXTERNAL_OR_UNRESOLVED"})
+
+    return {"schema": "kaisnake/3.1", "registry": registry, "unresolved_imports": unresolved, "files": files, "syntax_errors": errors,
             "exact_duplicate_candidates": [v for v in hashes.values() if len(v)>1],
             "static_edges": edges,
             "unreferenced_candidates": [n for n,v in files.items() if n not in referenced and not v["test"]],
-            "limitations": ["Static imports only; dynamic and relative imports may hide connections.", "Unreferenced does not mean unused.", "Identical bytes do not authorize deletion.", "No files modified; runtime activation not established."]}
+            "limitations": ["Static import resolution is partial; dynamic imports, from-package symbols and custom search paths may hide connections.", "Unreferenced does not mean unused.", "Identical bytes do not authorize deletion.", "No files modified; runtime activation not established."]}
 
 def main():
     import argparse
