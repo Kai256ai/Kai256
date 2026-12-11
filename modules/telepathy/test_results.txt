@@ -1,0 +1,19 @@
+test_bounds (test_telepathy.Tests.test_bounds) ... ok
+test_edge_limit (test_telepathy.Tests.test_edge_limit) ... ok
+test_graph (test_telepathy.Tests.test_graph) ... ok
+test_invalid_unvisited (test_telepathy.Tests.test_invalid_unvisited) ... ok
+test_negotiation (test_telepathy.Tests.test_negotiation) ... ok
+test_no_data_in_packet (test_telepathy.Tests.test_no_data_in_packet) ... ok
+test_prompt (test_telepathy.Tests.test_prompt) ... ok
+test_queue (test_telepathy.Tests.test_queue) ... ok
+test_roundtrip (test_telepathy.Tests.test_roundtrip) ... ok
+test_signature (test_telepathy.Tests.test_signature) ... ok
+test_tamper (test_telepathy.Tests.test_tamper) ... ok
+test_types (test_telepathy.Tests.test_types) ... ok
+test_visit_budget (test_telepathy.Tests.test_visit_budget) ... ok
+test_work (test_telepathy.Tests.test_work) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.018s
+
+OK
