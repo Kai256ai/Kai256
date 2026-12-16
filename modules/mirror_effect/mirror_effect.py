@@ -86,6 +86,15 @@ _QUALITY_VALUE = {
     EvidenceQuality.DOCUMENTED: 0.90,
     EvidenceQuality.RECONSTRUCTED: 0.75,
 }
+_QUALITY_RANK = {
+    EvidenceQuality.OBSERVED: 3,
+    EvidenceQuality.DOCUMENTED: 2,
+    EvidenceQuality.RECONSTRUCTED: 1,
+    EvidenceQuality.INFERRED: 0,
+    EvidenceQuality.HYPOTHESIS: 0,
+    EvidenceQuality.SIMULATED: 0,
+    EvidenceQuality.UNRESOLVED: 0,
+}
 _MODEL_SOURCES = {
     ObservationSource.MODEL_TRACE,
     ObservationSource.EXECUTION_TRACE,
@@ -242,6 +251,8 @@ class RewardPolicy:
         _text("version", self.version, 128)
         if not isinstance(self.minimum_quality, EvidenceQuality):
             raise TypeError("minimum_quality must be EvidenceQuality")
+        if self.minimum_quality not in _QUALITY_VALUE:
+            raise ValueError("minimum_quality must be OBSERVED, DOCUMENTED or RECONSTRUCTED")
         if isinstance(self.weights, (str, bytes)) or not isinstance(self.weights, (tuple, list)):
             raise TypeError("weights must be a tuple or list of (Stage, weight)")
         normalized = []
@@ -327,9 +338,7 @@ class MirrorEffectEngine:
             raise TypeError("policy must be RewardPolicy")
 
     def _eligible(self, observation: StageObservation) -> bool:
-        if observation.quality not in _QUALITY_VALUE:
-            return False
-        if observation.quality.value not in _QUALITY_VALUE:
+        if _QUALITY_RANK[observation.quality] < _QUALITY_RANK[self.policy.minimum_quality]:
             return False
         if observation.stage in {Stage.TRANSFER, Stage.BEHAVIOR_UPDATE, Stage.PERSISTENCE}:
             return observation.source in _BEHAVIOR_SOURCES
