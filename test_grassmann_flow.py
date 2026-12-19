@@ -59,6 +59,8 @@ class GrassmannFlowTests(unittest.TestCase):
         path = Path(__file__).with_name("praworzadnosc_ai_v2.0.py")
         spec = importlib.util.spec_from_file_location("praworzadnosc_legacy", path)
         module = importlib.util.module_from_spec(spec)
+        import sys
+        sys.modules[spec.name] = module
         spec.loader.exec_module(module)
         engine = module.ContextualFreedomEngineEnhanced()
         result = engine.analyze_with_grassmann(
