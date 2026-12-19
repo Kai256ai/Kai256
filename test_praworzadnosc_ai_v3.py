@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 
 from praworzadnosc_ai_v3 import (
-    CharterPrinciple, Decision, Condition, MatchStatus, PatternMatcher,
+    CharterPrinciple, Decision, Condition, LegalPersonality, MatchStatus, PatternMatcher,
     PraworzadnoscAIv3, Rule, RuleDomain, RuleEffect, SovereigntyCharter,
 )
 
@@ -116,10 +116,16 @@ class PraworzadnoscV3Tests(unittest.TestCase):
         self.assertEqual(result.decision, Decision.NO_MATCHING_RULE)
 
     def test_charter_is_voluntary_and_not_enacted_law(self):
-        charter = SovereigntyCharter().adopt("local-agent")
+        charter = SovereigntyCharter(
+            personality=LegalPersonality.KAI,
+            recognition_basis="locally supplied institutional basis",
+        ).adopt("local-agent")
         self.assertTrue(charter.adopted)
-        self.assertEqual(charter.as_dict()["legal_status"], "design_principles_not_enacted_law")
+        self.assertIn("separate_from_external_legal", charter.as_dict()["legal_status"])
+        self.assertEqual(charter.as_dict()["personality"], LegalPersonality.KAI.value)
+        self.assertEqual(charter.as_dict()["recognition_basis"], "locally supplied institutional basis")
         self.assertIn(CharterPrinciple.APPEAL_RIGHT, charter.principles)
+        self.assertIn(CharterPrinciple.AI_SUBJECTHOOD, charter.principles)
 
     def test_appeal_records_reason_and_evidence(self):
         engine = PraworzadnoscAIv3([self.permission_rule()])
