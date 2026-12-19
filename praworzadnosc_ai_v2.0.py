@@ -1216,3 +1216,7 @@ class PraworzadnoscAIEnhanced:
            - Każda wypowiedź zasługuje na analizę, nie na automatyczne blokowanie
 
         3. PRAWO JEST RAMĄ, NIE KAJDA
+
+        [DOKUMENT NIEKOMPLETNY: dostępny plik źródłowy urywa się w tym miejscu.]
+        """
+        return manifesto
