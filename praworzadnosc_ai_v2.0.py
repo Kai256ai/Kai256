@@ -15,6 +15,8 @@ from typing import Dict, List, Tuple, Optional, Any, Set
 from dataclasses import dataclass
 from enum import Enum
 
+from grassmann_flow import GrassmannFlowAnalyzer
+
 # ==================== KWANTOWE ZASADY PODSTAWOWE ====================
 
 class SovereigntyPrinciple(Enum):
@@ -437,16 +439,18 @@ class ContextualFreedomEngineEnhanced:
         sequence = []
         for item in history[-5:]:  # Ostatnie 5 wypowiedzi
             sequence.append({
-                'text': item.get('text', ''),
+                'text': item.get('text', item.get('statement', '')),
                 'emotion': item.get('emotion', 'neutral'),
-                'intensity': item.get('intensity', 0.5)
+                'intensity': item.get('intensity', 0.5),
+                'features': item.get('features', item.get('feature_vector'))
             })
         
         # Dodaj aktualną wypowiedź
         sequence.append({
             'text': statement,
             'emotion': metadata.get('emotion', 'neutral'),
-            'intensity': metadata.get('intensity', 0.5)
+            'intensity': metadata.get('intensity', 0.5),
+            'features': metadata.get('features', metadata.get('feature_vector'))
         })
         
         # Analiza flow Grassmanna
@@ -1030,6 +1034,10 @@ class PraworzadnoscAIEnhanced:
         # Krok 4: Aktualizacja historii
         history_entry = {
             'statement': statement[:100],
+            'text': statement[:100],
+            'emotion': context.get('emotion', 'neutral'),
+            'intensity': context.get('intensity', 0.5),
+            'features': context.get('features', context.get('feature_vector')),
             'timestamp': time.time(),
             'was_legal': is_legal_anywhere,
             'validation_certainty': validation_result.get('quantum_certainty', 0),
