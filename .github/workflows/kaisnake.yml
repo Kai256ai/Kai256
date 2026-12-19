@@ -19,6 +19,8 @@ jobs:
       - name: Registry tests
         if: always()
         run: python -m unittest discover -s tools -p test_kaisnake_runtime.py
+      - name: NVMAE regression tests
+        run: python -m unittest discover -s modules/non-verbal-mental-adaptation -p "test_*.py" -v
       - name: Runtime diagnostics
         if: always()
         run: python tools/kaisnake_runtime.py --execute > kaisnake-runtime.json
