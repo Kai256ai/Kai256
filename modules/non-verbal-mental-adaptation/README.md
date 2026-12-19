@@ -107,7 +107,7 @@ Use the environment fingerprint returned by `environment.fingerprint` when recor
 
 The term "mental adaptation" is operational shorthand for changes in observable response patterns across contexts. It is not a diagnosis and does not expose private thoughts. Do not use this prototype for clinical decisions, employment scoring, covert surveillance, disciplinary decisions or high-stakes profiling. Collect only authorized, purpose-limited signals and document consent, provenance, retention and access controls.
 
-## Versioning
+## Change review gate\n\nEvery change should pass the repository-wide 360 × 3 / SUDOKU / LSD / 7D review protocol in [`REVIEW_GATE.md`](REVIEW_GATE.md). New pull requests receive the same checklist from [`.github/pull_request_template.md`](../../.github/pull_request_template.md). A green test run is necessary evidence, not a substitute for system-level review.\n\n## Versioning
 
 - `0.1`: initial conceptual model.
 - `0.2`: static-audit correction pass.
