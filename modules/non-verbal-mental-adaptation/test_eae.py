@@ -138,10 +138,13 @@ class EAEV03Tests(unittest.TestCase):
         self.engine.add_hypothesis(Hypothesis("h2", "Observed change is measurement artefact"))
         self.assertEqual(len(self.engine.hypotheses), 2)
 
-    def test_event_log_is_ordered_and_exportable(self):
+    def test_event_log_is_ordered_exportable_and_read_only(self):
         payload = self.engine.export_json()
         self.assertIn('"schema": "nvmae/0.3"', payload)
-        self.assertEqual([e["sequence"] for e in self.engine.events], [1, 2, 3])
+        events = self.engine.events
+        self.assertEqual([e["sequence"] for e in events], [1, 2, 3])
+        events[0]["event_type"] = "tampered"
+        self.assertEqual(self.engine.events[0]["event_type"], "environment_snapshot")
 
     def test_reproducibility_record_contains_protocol_and_environment_hashes(self):
         record = self.engine.reproducibility_record("run-1", seed=1448)
