@@ -52,6 +52,18 @@ class PraworzadnoscGatewayTests(unittest.TestCase):
         self.assertTrue(self.gateway.consume_permit(result, self.request))
         self.assertFalse(self.gateway.consume_permit(result, self.request))
 
+    def test_irreversible_action_always_requires_separate_approval(self):
+        request = ActionRequest(
+            action_id="delete-data-001",
+            kind=ActionKind.IRREVERSIBLE,
+            payload={"resource": "demo"},
+        )
+        result = self.gateway.authorize(
+            request, risk_level="low", evidence_coverage=0.10
+        )
+        self.assertEqual(result.authorization, Authorization.HOLD)
+        self.assertIsNone(result.permit_token)
+
     def test_permit_is_bound_to_exact_payload(self):
         result = self.gateway.authorize(
             self.request, risk_level="low", evidence_coverage=0.20
