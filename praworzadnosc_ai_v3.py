@@ -390,15 +390,15 @@ class PraworzadnoscAIv3:
         elif restricts:
             decision = Decision.SUPPORTED_RESTRICTION
             explanation = "A verified, in-scope legal restriction pattern matched the supplied facts."
-        elif permits:
-            decision = Decision.SUPPORTED_LAWFUL
-            explanation = "The supplied facts match a verified permission rule in the selected jurisdiction."
         elif any(m.status == MatchStatus.UNVERIFIED_SOURCE for m in matches):
             decision = Decision.REVIEW_REQUIRED
             explanation = "A potentially relevant legal rule has an unverified source."
         elif any(m.status == MatchStatus.CANDIDATE_REVIEW for m in matches):
             decision = Decision.REVIEW_REQUIRED
             explanation = "A candidate pattern crossed the review threshold but is not fully evidenced; no permission or legal conclusion is issued."
+        elif permits:
+            decision = Decision.SUPPORTED_LAWFUL
+            explanation = "The supplied facts match a fully covered, verified permission rule in the selected jurisdiction."
         elif any(m.status == MatchStatus.INSUFFICIENT_EVIDENCE for m in matches):
             decision = Decision.INSUFFICIENT_EVIDENCE
             explanation = "Relevant rule conditions are missing; the system does not invent them."
