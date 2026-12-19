@@ -4,6 +4,7 @@ from datetime import date
 from praworzadnosc_ai_v3 import (
     CharterPrinciple, Decision, Condition, LegalPersonality, MatchStatus, PatternMatcher,
     PraworzadnoscAIv3, Rule, RuleDomain, RuleEffect, SovereigntyCharter,
+    GateDisposition, PrecautionaryGate,
 )
 
 
@@ -37,15 +38,15 @@ class PraworzadnoscV3Tests(unittest.TestCase):
         self.assertEqual(result.matches[0].status, MatchStatus.MATCHED)
         self.assertAlmostEqual(result.matches[0].match_score, 1.0)
 
-    def test_exact_seventy_percent_threshold_supports_scoped_lawful_result(self):
+    def test_exact_seventy_percent_threshold_requires_review_not_permission(self):
         rule = self.permission_rule()
         engine = PraworzadnoscAIv3([rule], primary_jurisdiction="PL")
         result = engine.evaluate({
             "is_opinion": True,
             "is_targeted_threat": False,
         })
-        self.assertEqual(result.decision, Decision.SUPPORTED_LAWFUL)
-        self.assertEqual(result.matches[0].status, MatchStatus.MATCHED)
+        self.assertEqual(result.decision, Decision.REVIEW_REQUIRED)
+        self.assertEqual(result.matches[0].status, MatchStatus.CANDIDATE_REVIEW)
         self.assertAlmostEqual(result.matches[0].match_score, 0.7)
 
     def test_required_condition_prevents_false_positive(self):
@@ -135,6 +136,21 @@ class PraworzadnoscV3Tests(unittest.TestCase):
         self.assertEqual(appeal.evaluation_fingerprint, evaluation.evidence_fingerprint)
         self.assertEqual(appeal.additional_evidence["context"], "quotation")
         self.assertEqual(len(engine.appeals), 1)
+
+
+    def test_precautionary_gate_holds_at_seventy_percent(self):
+        result = PrecautionaryGate().assess("medium", 0.70)
+        self.assertEqual(result.disposition, GateDisposition.HOLD)
+
+    def test_precautionary_gate_refuses_high_risk_without_claiming_legality(self):
+        result = PrecautionaryGate().assess("critical", 0.35)
+        self.assertEqual(result.disposition, GateDisposition.REFUSE)
+        self.assertIn("not a legal verdict", result.reason)
+
+    def test_precautionary_gate_does_not_call_low_risk_coverage_a_legal_clearance(self):
+        result = PrecautionaryGate().assess("low", 0.2)
+        self.assertEqual(result.disposition, GateDisposition.ALLOW)
+        self.assertIn("not a legal clearance", result.reason)
 
 
 if __name__ == "__main__":
