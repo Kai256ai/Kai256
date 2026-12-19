@@ -241,7 +241,7 @@ class PatternMatcher:
         return RuleMatch(
             rule_id=rule.rule_id, domain=rule.domain, effect=rule.effect, status=status,
             match_score=0.0, threshold=rule.match_threshold, matched_conditions=(),
-            unmatched_conditions=(), missing_conditions=tuple(c.key for c in rule.conditions),
+            unmatched_conditions=(), missing_conditions=(),
             jurisdiction=rule.jurisdiction, source=rule.source, citation=rule.citation,
             source_verified=rule.source_verified, explanation=explanation,
         )
@@ -257,6 +257,9 @@ class PraworzadnoscAIv3:
         primary_jurisdiction: Optional[str] = None,
     ) -> None:
         self.rules = tuple(rules)
+        rule_ids = [rule.rule_id for rule in self.rules]
+        if len(rule_ids) != len(set(rule_ids)):
+            raise ValueError("Rule IDs must be unique")
         self.charter = charter or SovereigntyCharter()
         self.primary_jurisdiction = primary_jurisdiction
         self.appeals: list[Appeal] = []
@@ -312,7 +315,17 @@ class PraworzadnoscAIv3:
             explanation = "Relevant rule conditions are missing; the system does not invent them."
         else:
             decision = Decision.NO_MATCHING_RULE
-            explanation = "No supplied rule pattern matched. This is not a finding of illegality."
+            non_legal_matches = [
+                m for m in matched if m.domain != RuleDomain.LAW
+            ]
+            if non_legal_matches:
+                domains = sorted({m.domain.value for m in non_legal_matches})
+                explanation = (
+                    "No legal rule pattern matched. Non-legal rule matches were found "
+                    f"in separate domains: {', '.join(domains)}. This is not a finding of illegality."
+                )
+            else:
+                explanation = "No supplied rule pattern matched. This is not a finding of illegality."
 
         result = Evaluation(
             decision=decision, matches=matches, jurisdiction=selected_jurisdiction,
