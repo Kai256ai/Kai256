@@ -43,7 +43,6 @@ class PraworzadnoscV3Tests(unittest.TestCase):
         result = engine.evaluate({
             "is_opinion": True,
             "is_targeted_threat": False,
-            "is_direct_incitement": True,
         })
         self.assertEqual(result.decision, Decision.SUPPORTED_LAWFUL)
         self.assertEqual(result.matches[0].status, MatchStatus.MATCHED)
