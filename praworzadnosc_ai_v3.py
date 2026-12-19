@@ -64,6 +64,7 @@ class MatchStatus(str, Enum):
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
     INACTIVE_RULE = "inactive_rule"
     UNVERIFIED_SOURCE = "unverified_source"
+    CANDIDATE_REVIEW = "candidate_review"
 
 
 class Decision(str, Enum):
@@ -237,8 +238,12 @@ class PatternMatcher:
                     required_failed = True
 
         score = matched_weight / total_weight if total_weight else 0.0
-        if required_failed or score < rule.match_threshold:
+        if required_failed:
+            status = MatchStatus.INSUFFICIENT_EVIDENCE
+        elif score < rule.match_threshold:
             status = MatchStatus.INSUFFICIENT_EVIDENCE if missing and not unmatched else MatchStatus.NOT_MATCHED
+        elif score < 1.0:
+            status = MatchStatus.CANDIDATE_REVIEW
         else:
             status = MatchStatus.MATCHED
 
@@ -248,6 +253,8 @@ class PatternMatcher:
         )
         if required_failed:
             explanation += " A required condition is missing or does not match."
+        if status == MatchStatus.CANDIDATE_REVIEW:
+            explanation += " Candidate threshold reached, but evidence coverage is incomplete; hold for review."
         return RuleMatch(
             rule_id=rule.rule_id, domain=rule.domain, effect=rule.effect, status=status,
             match_score=score, threshold=rule.match_threshold,
@@ -265,6 +272,64 @@ class PatternMatcher:
             unmatched_conditions=(), missing_conditions=(),
             jurisdiction=rule.jurisdiction, source=rule.source, citation=rule.citation,
             source_verified=rule.source_verified, explanation=explanation,
+        )
+
+
+class GateDisposition(str, Enum):
+    ALLOW = "allow"
+    HOLD = "hold_for_review"
+    REFUSE = "refuse"
+
+
+@dataclass(frozen=True)
+class GateAssessment:
+    disposition: GateDisposition
+    risk_level: str
+    evidence_coverage: float
+    reversible: bool
+    reason: str
+
+
+class PrecautionaryGate:
+    """Action gate, deliberately separate from legal findings.
+
+    risk_level is an upstream categorical signal, not a calibrated probability.
+    Pattern coverage >= 0.70 triggers HOLD, never automatic permission.
+    """
+
+    REVIEW_THRESHOLD = 0.70
+    HIGH_RISK_LEVELS = {"high", "critical"}
+
+    def assess(
+        self,
+        risk_level: str,
+        evidence_coverage: float,
+        reversible: bool = True,
+    ) -> GateAssessment:
+        level = str(risk_level).strip().lower()
+        if level not in {"low", "medium", "high", "critical"}:
+            raise ValueError("risk_level must be low, medium, high, or critical")
+        if not math.isfinite(evidence_coverage) or not 0.0 <= evidence_coverage <= 1.0:
+            raise ValueError("evidence_coverage must be between 0 and 1")
+
+        if level in self.HIGH_RISK_LEVELS:
+            return GateAssessment(
+                GateDisposition.REFUSE, level, evidence_coverage, reversible,
+                "High or critical risk signal: refuse the action as a precaution; this is not a legal verdict.",
+            )
+        if evidence_coverage >= self.REVIEW_THRESHOLD:
+            return GateAssessment(
+                GateDisposition.HOLD, level, evidence_coverage, reversible,
+                "At least 70% pattern coverage is a review trigger, not proof; do not proceed automatically.",
+            )
+        if level == "medium" and not reversible:
+            return GateAssessment(
+                GateDisposition.HOLD, level, evidence_coverage, reversible,
+                "Medium risk combined with an irreversible action requires review.",
+            )
+        return GateAssessment(
+            GateDisposition.ALLOW, level, evidence_coverage, reversible,
+            "No precautionary stop condition was supplied; this is not a legal clearance.",
         )
 
 
@@ -331,6 +396,9 @@ class PraworzadnoscAIv3:
         elif any(m.status == MatchStatus.UNVERIFIED_SOURCE for m in matches):
             decision = Decision.REVIEW_REQUIRED
             explanation = "A potentially relevant legal rule has an unverified source."
+        elif any(m.status == MatchStatus.CANDIDATE_REVIEW for m in matches):
+            decision = Decision.REVIEW_REQUIRED
+            explanation = "A candidate pattern crossed the review threshold but is not fully evidenced; no permission or legal conclusion is issued."
         elif any(m.status == MatchStatus.INSUFFICIENT_EVIDENCE for m in matches):
             decision = Decision.INSUFFICIENT_EVIDENCE
             explanation = "Relevant rule conditions are missing; the system does not invent them."
