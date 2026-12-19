@@ -337,6 +337,8 @@ class EAEEngine:
             raise ValueError("duplicate observation id")
         if observation.environment_fingerprint not in self.environments:
             raise KeyError("unknown environment fingerprint")
+        if observation.agent_id not in self.agents:
+            raise KeyError("unknown agent id")
         self.observations[observation.observation_id] = observation
         self._event("obs:" + observation.observation_id, "signal_observation", observation)
 
@@ -410,24 +412,34 @@ class EAEEngine:
         _bool(stimulus_removed, "stimulus_removed")
         refs = tuple(_text(x, "evidence_ref") for x in evidence_refs)
         current = _freeze_numeric_map(observed_traits, "observed_traits")
+        followup_time = _finite(observed_at, "observed_at")
+        if followup_time < old.proposed_at or not math.isclose(
+            followup_time - old.proposed_at, elapsed, rel_tol=1e-6, abs_tol=1e-6
+        ):
+            raise ValueError("elapsed_s must match observed_at - proposed_at")
         if not stimulus_removed or elapsed < old.minimum_persistence_s or not refs:
             status = AdaptationStatus.INSUFFICIENT_DATA
         else:
-            before, after, now = _map(old.before_traits), _map(old.after_traits), _map(current)
-            signs = self._adaptation_signature(before, now)
-            if all(dict(signs).get(k) == direction for k, direction in old.signature):
-                status = AdaptationStatus.PERSISTENT
-            elif not signs or any(dict(signs).get(k) not in (direction, None) for k, direction in old.signature):
-                status = AdaptationStatus.REVERSED
+            before, now = _map(old.before_traits), _map(current)
+            required = {key for key, _ in old.signature}
+            if not required.issubset(now):
+                status = AdaptationStatus.INSUFFICIENT_DATA
             else:
-                status = AdaptationStatus.TRANSIENT
+                signs = dict(self._adaptation_signature(before, now))
+                expected = dict(old.signature)
+                if all(signs.get(key) == direction for key, direction in expected.items()):
+                    status = AdaptationStatus.PERSISTENT
+                elif all(signs.get(key) == -direction for key, direction in expected.items()):
+                    status = AdaptationStatus.REVERSED
+                else:
+                    status = AdaptationStatus.TRANSIENT
         updated = AdaptationRecord(**{**old.__dict__, "status": status,
                                       "persistence_evidence": refs})
         self.adaptations[adaptation_id] = updated
         self._event("followup:" + adaptation_id, "persistence_followup",
                     {"adaptation_id": adaptation_id, "status": status.value,
                      "elapsed_s": elapsed, "stimulus_removed": stimulus_removed,
-                     "evidence_refs": refs, "observed_at": _finite(observed_at, "observed_at")})
+                     "evidence_refs": refs, "observed_at": followup_time})
         return updated
 
     def record_transfer_test(self, adaptation_id: str, target_environment_fingerprint: str,
@@ -445,10 +457,14 @@ class EAEEngine:
             status = TransferStatus.INSUFFICIENT_DATA
         else:
             observed = _map(_freeze_numeric_map(observed_traits, "observed_traits"))
-            signature = dict(self._adaptation_signature(_map(old.before_traits), observed))
-            matched = sum(signature.get(k) == direction for k, direction in old.signature)
-            status = (TransferStatus.TRANSFERRED if matched == len(old.signature)
-                      else TransferStatus.NOT_TRANSFERRED)
+            required = {key for key, _ in old.signature}
+            if not required.issubset(observed):
+                status = TransferStatus.INSUFFICIENT_DATA
+            else:
+                signature = dict(self._adaptation_signature(_map(old.before_traits), observed))
+                matched = sum(signature.get(k) == direction for k, direction in old.signature)
+                status = (TransferStatus.TRANSFERRED if matched == len(old.signature)
+                          else TransferStatus.NOT_TRANSFERRED)
         updated = AdaptationRecord(**{**old.__dict__,
             "transfer_status": status,
             "transfer_environment_fingerprint": target_environment_fingerprint,
@@ -480,11 +496,13 @@ class EAEEngine:
         for row in rows:
             if row.observed_outcome is None:
                 continue
-            key = (row.environment.conditions_fingerprint, row.environment.observer_present)
+            key = (row.environment.conditions_fingerprint, row.environment.observer_present,
+                   row.environment.observation_intensity)
             groups.setdefault(key, []).append(row.observed_outcome)
         summary = [{"conditions_fingerprint": k[0], "observer_present": k[1],
+                    "observation_intensity": k[2],
                     "n": len(v), "mean_outcome": sum(v) / len(v)}
-                   for k, v in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1]))]
+                   for k, v in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1], x[0][2]))]
         return {"groups": summary, "causal_status": "not_established",
                 "limitations": ["Matched snapshots are descriptive, not randomized trials.",
                                 "Different fingerprints may encode multiple simultaneous differences.",
