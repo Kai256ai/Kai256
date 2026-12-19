@@ -274,11 +274,20 @@ class PraworzadnoscAIv3:
         on_date: Optional[date] = None,
     ) -> Evaluation:
         selected_jurisdiction = jurisdiction or self.primary_jurisdiction
+        has_legal_rules = any(rule.domain == RuleDomain.LAW for rule in self.rules)
+        if has_legal_rules and selected_jurisdiction is None:
+            result = Evaluation(
+                decision=Decision.REVIEW_REQUIRED, matches=(),
+                jurisdiction=None, evidence_fingerprint=self._fingerprint(facts),
+                evaluated_at=datetime.now(timezone.utc).isoformat(),
+                explanation="An explicit jurisdiction is required before evaluating legal rules.",
+            )
+            self.evaluation_history.append(result)
+            return result
+
         relevant = [
             rule for rule in self.rules
-            if rule.domain != RuleDomain.LAW
-            or selected_jurisdiction is None
-            or rule.jurisdiction == selected_jurisdiction
+            if rule.domain != RuleDomain.LAW or rule.jurisdiction == selected_jurisdiction
         ]
         matches = tuple(PatternMatcher.match(rule, facts, on_date) for rule in relevant)
         matched = [m for m in matches if m.status == MatchStatus.MATCHED]
@@ -286,9 +295,12 @@ class PraworzadnoscAIv3:
         permits = [m for m in verified_law if m.effect == RuleEffect.PERMITS]
         restricts = [m for m in verified_law if m.effect == RuleEffect.RESTRICTS]
 
-        if restricts:
+        if restricts and permits:
+            decision = Decision.REVIEW_REQUIRED
+            explanation = "Verified legal rule patterns conflict; preserve both findings for explicit resolution."
+        elif restricts:
             decision = Decision.SUPPORTED_RESTRICTION
-            explanation = "A verified, in-scope legal rule pattern matched the supplied facts."
+            explanation = "A verified, in-scope legal restriction pattern matched the supplied facts."
         elif permits:
             decision = Decision.SUPPORTED_LAWFUL
             explanation = "The supplied facts match a verified permission rule in the selected jurisdiction."
