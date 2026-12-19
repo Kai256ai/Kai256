@@ -37,7 +37,7 @@ class PraworzadnoscV3Tests(unittest.TestCase):
         self.assertEqual(result.matches[0].status, MatchStatus.MATCHED)
         self.assertAlmostEqual(result.matches[0].match_score, 1.0)
 
-    def test_exact_seventy_percent_threshold_is_a_match(self):
+    def test_exact_seventy_percent_threshold_supports_scoped_lawful_result(self):
         rule = self.permission_rule()
         engine = PraworzadnoscAIv3([rule], primary_jurisdiction="PL")
         result = engine.evaluate({
