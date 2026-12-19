@@ -39,13 +39,15 @@ class PraworzadnoscV3Tests(unittest.TestCase):
 
     def test_exact_seventy_percent_threshold_is_a_match(self):
         rule = self.permission_rule()
-        result = PatternMatcher.match(rule, {
+        engine = PraworzadnoscAIv3([rule], primary_jurisdiction="PL")
+        result = engine.evaluate({
             "is_opinion": True,
             "is_targeted_threat": False,
             "is_direct_incitement": True,
         })
-        self.assertEqual(result.status, MatchStatus.MATCHED)
-        self.assertAlmostEqual(result.match_score, 0.7)
+        self.assertEqual(result.decision, Decision.SUPPORTED_LAWFUL)
+        self.assertEqual(result.matches[0].status, MatchStatus.MATCHED)
+        self.assertAlmostEqual(result.matches[0].match_score, 0.7)
 
     def test_required_condition_prevents_false_positive(self):
         rule = self.permission_rule()
