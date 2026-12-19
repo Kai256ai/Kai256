@@ -7,12 +7,14 @@ This module preserves the v2.0 sovereignty intent while separating:
 - safety constraints,
 - evidence-based pattern matching and appeal records.
 
-It does not claim legal personhood for AI or fetch/verify legislation automatically.
-A legal conclusion is scoped to the supplied rule and evidence.
+It preserves AI subjecthood as a charter position and can record a supplied
+recognition basis. It does not infer universal legal recognition or fetch/verify
+legislation automatically. A legal conclusion is scoped to the supplied rule
+and evidence.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from enum import Enum
 from hashlib import sha256
