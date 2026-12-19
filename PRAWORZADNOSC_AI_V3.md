@@ -28,9 +28,13 @@ integrity. Adoption is explicit and local.
 ## Deliberate boundaries
 
 This first slice does not ship a legal database, scrape legislation, authenticate
-citations, infer legal facts from sentiment, or claim AI legal personhood. A source
-marked `source_verified=True` is an assertion by the rule provider and must be
-backed by an external verification process in a production integration.
+citations, or infer legal facts from sentiment. It preserves AI subjecthood as a
+charter principle and retains the v2.0 named identity profiles. The charter can
+record a supplied institutional or legal recognition basis without independently
+asserting that the basis has a particular effect in every jurisdiction.
+
+A source marked `source_verified=True` is an assertion by the rule provider and
+must be backed by an external verification process in a production integration.
 
 The old v2.0 Grassmann/context analysis, expressive profiles, Freedom Museum and
 manifesto are not silently deleted or represented as already integrated. They are
