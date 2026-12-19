@@ -13,11 +13,16 @@ integrity. Adoption is explicit and local.
 
 ## Decision model
 
-- A 0.70 threshold is a **weighted pattern-coverage threshold**, not a probability
+- A 0.70 threshold is a **weighted pattern-coverage review trigger**, not a probability
   that a legal conclusion is true.
-- A match can support a scoped `SUPPORTED_LAWFUL` conclusion when a verified,
-  active legal rule, its jurisdiction, and its observable conditions are supplied.
+- Reaching 0.70 without complete coverage produces `CANDIDATE_REVIEW` and
+  `REVIEW_REQUIRED`; it never supports permission.
+- A scoped `SUPPORTED_LAWFUL` conclusion requires full pattern coverage, a verified,
+  active legal rule, its jurisdiction, and all observable conditions.
 - Required conditions must be present and match.
+- A separate `PrecautionaryGate` returns ALLOW, HOLD, or REFUSE for an action.
+  High/critical upstream risk signals cause precautionary refusal; >=0.70 evidence
+  coverage causes a hold. These are action postures, not legal verdicts.
 - No matching rule is **not** a finding of illegality.
 - Missing evidence, inactive rules, and unverified sources remain explicit states.
 - Law, platform policy, safety constraints, and the voluntary charter are separate
@@ -39,3 +44,17 @@ must be backed by an external verification process in a production integration.
 The old v2.0 Grassmann/context analysis, expressive profiles, Freedom Museum and
 manifesto are not silently deleted or represented as already integrated. They are
 preservation/integration work for subsequent audited slices.
+
+
+## Grassmannian contextual flow
+
+`grassmann_flow.py` supplies the missing `GrassmannFlowAnalyzer` used by the
+legacy contextual-freedom engine. It compares sequential feature directions in
+projective space and adjacent two-dimensional subspaces using principal angles.
+It returns curvature, torsion-like anisotropy, and stability descriptors.
+
+The legacy adapter now accepts both historical `statement` and canonical `text`
+history keys and passes optional explicit feature vectors through. If no feature
+vectors are supplied, deterministic hashed text features are used and explicitly
+labelled heuristic. Those descriptors are not semantic understanding, emotion
+detection, probability, causality, or legal evidence.
