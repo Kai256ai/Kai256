@@ -150,6 +150,17 @@ class EnvironmentSnapshot:
     def fingerprint(self) -> str:
         return fingerprint(self)
 
+    @property
+    def conditions_fingerprint(self) -> str:
+        """Fingerprint of recorded conditions excluding observer exposure."""
+        return fingerprint({
+            "environment_id": self.environment_id,
+            "version": self.version,
+            "factors": self.factors,
+            "reward_pressure": self.reward_pressure,
+            "resource_pressure": self.resource_pressure,
+        })
+
 
 @dataclass(frozen=True)
 class AgentState:
@@ -260,6 +271,8 @@ class GoalFunctionRegistry:
         goal_id, version = _text(goal_id, "goal_id"), _text(version, "version")
         if (goal_id, version) not in self._versions:
             raise KeyError("goal version not registered")
+        if not self._versions[(goal_id, version)].frozen:
+            raise ValueError("only frozen goal versions can be activated")
         current = self._active.get(goal_id)
         if current != expected_active:
             raise ValueError("active goal changed; optimistic concurrency check failed")
@@ -462,9 +475,9 @@ class EAEEngine:
         for row in rows:
             if row.observed_outcome is None:
                 continue
-            key = (row.environment.observer_present, row.environment.fingerprint)
+            key = (row.environment.conditions_fingerprint, row.environment.observer_present)
             groups.setdefault(key, []).append(row.observed_outcome)
-        summary = [{"observer_present": k[0], "environment_fingerprint": k[1],
+        summary = [{"conditions_fingerprint": k[0], "observer_present": k[1],
                     "n": len(v), "mean_outcome": sum(v) / len(v)}
                    for k, v in sorted(groups.items(), key=lambda x: (x[0][0], x[0][1]))]
         return {"groups": summary, "causal_status": "not_established",
