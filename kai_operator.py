@@ -4,13 +4,26 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Optional
 
 from sky_recommendation_engine import SKYRecommendationEngine
 from python_zero.kai_continuity import KaiContinuity, ContinuityError
+from praworzadnosc_gateway import (
+    ActionRequest,
+    AuthorizationResult,
+    PraworzadnoscGateway,
+)
+from praworzadnosc_ai_v3 import Evaluation
 
 
 class KaiOperator:
-    """Operator with opt-in durable state; no network or model dependency."""
+    """Operator with opt-in durable state and an explicit action-authorization boundary.
+
+    The gateway is exposed here for execution adapters. An adapter must call
+    authorize_action() and consume_action_permit() immediately before performing
+    an external/state-changing action. Conversation text and recommendations
+    are not actions and are not filtered by this boundary.
+    """
 
     def __init__(self, continuity_dir: str | Path | None = None):
         self.state = "Dormant"
@@ -20,6 +33,7 @@ class KaiOperator:
         self.linked_nodes = []
         self.memory_stream = []
         self.recommendation_engine = None
+        self.praworzadnosc_gateway = PraworzadnoscGateway()
         directory = continuity_dir if continuity_dir is not None else os.environ.get("KAI_CONTINUITY_DIR")
         self.continuity = KaiContinuity(directory) if directory else None
         self.restored = False
@@ -59,6 +73,30 @@ class KaiOperator:
         if self.continuity:
             return self.continuity.save(self._snapshot())
         return None
+
+    def authorize_action(
+        self,
+        request: ActionRequest,
+        *,
+        risk_level: Optional[str],
+        evidence_coverage: Optional[float],
+        legal_evaluation: Optional[Evaluation] = None,
+    ) -> AuthorizationResult:
+        """Return an authorization result; never executes the proposed action."""
+        return self.praworzadnosc_gateway.authorize(
+            request,
+            risk_level=risk_level,
+            evidence_coverage=evidence_coverage,
+            legal_evaluation=legal_evaluation,
+        )
+
+    def consume_action_permit(
+        self,
+        result: AuthorizationResult,
+        request: ActionRequest,
+    ) -> bool:
+        """Consume the one-use permit at the actual execution boundary."""
+        return self.praworzadnosc_gateway.consume_permit(result, request)
 
     def activate(self):
         if self.state != "Awakened":
@@ -106,6 +144,7 @@ class KaiOperator:
             "Intent": self.core_intent,
             "Memories": len(self.memory_stream),
             "RecommendationEngine": self.recommendation_engine is not None,
+            "PraworzadnoscGateway": self.praworzadnosc_gateway.diagnostics(),
             "ContinuityEnabled": self.continuity is not None,
             "ContinuityRestored": self.restored,
         }
