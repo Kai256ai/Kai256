@@ -297,18 +297,23 @@ class EAEEngine:
         self.actions: dict[str, ActionRecord] = {}
         self.adaptations: dict[str, AdaptationRecord] = {}
         self.hypotheses: dict[str, Hypothesis] = {}
-        self.events: list[dict[str, Any]] = []
+        self._events: list[dict[str, Any]] = []
         self._event_ids: set[str] = set()
         self.goals = GoalFunctionRegistry()
+
+    @property
+    def events(self) -> tuple[dict[str, Any], ...]:
+        """Read-only snapshots; callers cannot mutate the internal event ledger."""
+        return tuple(json.loads(canonical_json(event)) for event in self._events)
 
     def _event(self, event_id: str, event_type: str, payload: Any) -> None:
         event_id = _text(event_id, "event_id")
         if event_id in self._event_ids:
             raise ValueError("duplicate event id")
         self._event_ids.add(event_id)
-        self.events.append({"sequence": len(self.events) + 1, "event_id": event_id,
-                            "event_type": event_type, "protocol_version": self.protocol_version,
-                            "payload": _jsonable(payload)})
+        self._events.append({"sequence": len(self._events) + 1, "event_id": event_id,
+                             "event_type": event_type, "protocol_version": self.protocol_version,
+                             "payload": _jsonable(payload)})
 
     def record_environment(self, environment: EnvironmentSnapshot) -> None:
         if not isinstance(environment, EnvironmentSnapshot):
@@ -489,14 +494,14 @@ class EAEEngine:
                                protocol_ref: str = "local") -> dict[str, Any]:
         record = {"schema": SCHEMA_VERSION, "run_id": _text(run_id, "run_id"),
                   "seed": seed, "protocol_ref": _text(protocol_ref, "protocol_ref"),
-                  "event_count": len(self.events),
-                  "event_chain_head": fingerprint(self.events[-1]) if self.events else None,
+                  "event_count": len(self._events),
+                  "event_chain_head": fingerprint(self._events[-1]) if self._events else None,
                   "environment_fingerprints": sorted(self.environments)}
         return record
 
     def export_json(self) -> str:
         return json.dumps({"schema": SCHEMA_VERSION, "protocol_version": self.protocol_version,
-                           "events": self.events,
+                           "events": self._events,
                            "adaptations": self.adaptations,
                            "hypotheses": self.hypotheses,
                            "goal_history": self.goals.history},
