@@ -221,13 +221,14 @@ class PatternMatcher:
         missing: list[str] = []
         total_weight = sum(c.weight for c in rule.conditions)
         matched_weight = 0.0
-        required_failed = False
+        required_missing = False
+        required_mismatch = False
 
         for condition in rule.conditions:
             if condition.key not in facts:
                 missing.append(condition.key)
                 if condition.required:
-                    required_failed = True
+                    required_missing = True
                 continue
             if facts[condition.key] == condition.expected:
                 matched.append(condition.key)
@@ -235,11 +236,13 @@ class PatternMatcher:
             else:
                 unmatched.append(condition.key)
                 if condition.required:
-                    required_failed = True
+                    required_mismatch = True
 
         score = matched_weight / total_weight if total_weight else 0.0
-        if required_failed:
+        if required_missing:
             status = MatchStatus.INSUFFICIENT_EVIDENCE
+        elif required_mismatch:
+            status = MatchStatus.NOT_MATCHED
         elif score < rule.match_threshold:
             status = MatchStatus.INSUFFICIENT_EVIDENCE if missing and not unmatched else MatchStatus.NOT_MATCHED
         elif score < 1.0:
@@ -251,8 +254,10 @@ class PatternMatcher:
             f"Pattern coverage {score:.3f}; threshold {rule.match_threshold:.3f}. "
             f"Matched {len(matched)}/{len(rule.conditions)} conditions."
         )
-        if required_failed:
-            explanation += " A required condition is missing or does not match."
+        if required_missing:
+            explanation += " A required condition is missing."
+        if required_mismatch:
+            explanation += " A required condition does not match."
         if status == MatchStatus.CANDIDATE_REVIEW:
             explanation += " Candidate threshold reached, but evidence coverage is incomplete; hold for review."
         return RuleMatch(
