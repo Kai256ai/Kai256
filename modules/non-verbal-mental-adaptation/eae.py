@@ -429,7 +429,9 @@ class EAEEngine:
                 expected = dict(old.signature)
                 if all(signs.get(key) == direction for key, direction in expected.items()):
                     status = AdaptationStatus.PERSISTENT
-                elif all(signs.get(key) == -direction for key, direction in expected.items()):
+                elif not signs or all(
+                    signs.get(key) == -direction for key, direction in expected.items()
+                ):
                     status = AdaptationStatus.REVERSED
                 else:
                     status = AdaptationStatus.TRANSIENT
