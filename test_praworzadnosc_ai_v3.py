@@ -14,9 +14,9 @@ class PraworzadnoscV3Tests(unittest.TestCase):
             domain=RuleDomain.LAW,
             effect=RuleEffect.PERMITS,
             conditions=(
-                Condition("is_opinion", True, weight=0.5),
+                Condition("is_opinion", True, weight=0.4),
                 Condition("is_targeted_threat", False, weight=0.3, required=True),
-                Condition("is_direct_incitement", False, weight=0.2),
+                Condition("is_direct_incitement", False, weight=0.3),
             ),
             source="Test legal source",
             citation="Test citation §1",
@@ -31,11 +31,21 @@ class PraworzadnoscV3Tests(unittest.TestCase):
         result = engine.evaluate({
             "is_opinion": True,
             "is_targeted_threat": False,
-            "is_direct_incitement": True,
+            "is_direct_incitement": False,
         }, jurisdiction="PL", on_date=date(2026, 12, 19))
         self.assertEqual(result.decision, Decision.SUPPORTED_LAWFUL)
         self.assertEqual(result.matches[0].status, MatchStatus.MATCHED)
-        self.assertAlmostEqual(result.matches[0].match_score, 0.8)
+        self.assertAlmostEqual(result.matches[0].match_score, 1.0)
+
+    def test_exact_seventy_percent_threshold_is_a_match(self):
+        rule = self.permission_rule()
+        result = PatternMatcher.match(rule, {
+            "is_opinion": True,
+            "is_targeted_threat": False,
+            "is_direct_incitement": True,
+        })
+        self.assertEqual(result.status, MatchStatus.MATCHED)
+        self.assertAlmostEqual(result.match_score, 0.7)
 
     def test_required_condition_prevents_false_positive(self):
         rule = self.permission_rule()
