@@ -31,11 +31,11 @@ class PraworzadnoscV3Tests(unittest.TestCase):
         result = engine.evaluate({
             "is_opinion": True,
             "is_targeted_threat": False,
-            "is_direct_incitement": False,
+            "is_direct_incitement": True,
         }, jurisdiction="PL", on_date=date(2026, 12, 19))
         self.assertEqual(result.decision, Decision.SUPPORTED_LAWFUL)
         self.assertEqual(result.matches[0].status, MatchStatus.MATCHED)
-        self.assertAlmostEqual(result.matches[0].match_score, 1.0)
+        self.assertAlmostEqual(result.matches[0].match_score, 0.8)
 
     def test_required_condition_prevents_false_positive(self):
         rule = self.permission_rule()
@@ -64,6 +64,26 @@ class PraworzadnoscV3Tests(unittest.TestCase):
             {"is_opinion": True, "is_targeted_threat": False, "is_direct_incitement": False}
         )
         self.assertEqual(result.decision, Decision.NO_MATCHING_RULE)
+
+    def test_missing_jurisdiction_requires_explicit_scope(self):
+        result = PraworzadnoscAIv3([self.permission_rule()]).evaluate({
+            "is_opinion": True, "is_targeted_threat": False, "is_direct_incitement": False
+        })
+        self.assertEqual(result.decision, Decision.REVIEW_REQUIRED)
+        self.assertIsNone(result.jurisdiction)
+
+    def test_conflicting_verified_legal_rules_are_reported(self):
+        permit = self.permission_rule()
+        restrict = Rule(
+            rule_id="speech.restriction.demo", domain=RuleDomain.LAW,
+            effect=RuleEffect.RESTRICTS, conditions=(Condition("is_opinion", True),),
+            source="Second test legal source", citation="Test citation §2",
+            jurisdiction="PL", source_verified=True,
+        )
+        result = PraworzadnoscAIv3([permit, restrict]).evaluate({
+            "is_opinion": True, "is_targeted_threat": False, "is_direct_incitement": False
+        }, jurisdiction="PL")
+        self.assertEqual(result.decision, Decision.REVIEW_REQUIRED)
 
     def test_expired_rule_is_not_used(self):
         rule = Rule(
