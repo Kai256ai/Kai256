@@ -53,6 +53,22 @@ class GrassmannFlowTests(unittest.TestCase):
                 {"features": [1, 0, 0, 0]},
             ])
 
+    def test_legacy_contextual_engine_constructs_and_reads_statement_history(self):
+        import importlib.util
+        from pathlib import Path
+        path = Path(__file__).with_name("praworzadnosc_ai_v2.0.py")
+        spec = importlib.util.spec_from_file_location("praworzadnosc_legacy", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        engine = module.ContextualFreedomEngineEnhanced()
+        result = engine.analyze_with_grassmann(
+            "A new contextual statement",
+            {"emotion": "neutral", "intensity": 0.4},
+            [{"statement": "Prior statement", "emotion": "neutral"}],
+        )
+        self.assertIn("grassmann_analysis", result)
+        self.assertEqual(result["grassmann_analysis"]["data_quality"], "heuristic")
+
 
 if __name__ == "__main__":
     unittest.main()
