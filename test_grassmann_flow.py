@@ -1,0 +1,58 @@
+import unittest
+
+from grassmann_flow import GrassmannFlowAnalyzer
+
+
+class GrassmannFlowTests(unittest.TestCase):
+    def setUp(self):
+        self.analyzer = GrassmannFlowAnalyzer()
+
+    def test_empty_sequence_is_explicitly_insufficient(self):
+        result = self.analyzer.analyze_emotional_flow([])
+        self.assertEqual(result["data_quality"], "insufficient")
+        self.assertEqual(result["valid_sample_count"], 0)
+
+    def test_legacy_text_sequence_uses_marked_heuristic_features(self):
+        result = self.analyzer.analyze_emotional_flow([
+            {"text": "I am curious", "emotion": "neutral", "intensity": 0.3},
+            {"text": "I am excited!", "emotion": "joy", "intensity": 0.8},
+            {"text": "I feel focused", "emotion": "joy", "intensity": 0.7},
+        ])
+        self.assertEqual(result["data_quality"], "heuristic")
+        self.assertEqual(result["metric"], "grassmann_projective_flow")
+        self.assertIn("not semantic understanding", result["interpretation_limit"])
+
+    def test_explicit_feature_vectors_are_reported_as_explicit(self):
+        result = self.analyzer.analyze_emotional_flow([
+            {"features": [1, 0, 0], "text": "a"},
+            {"features": [0.9, 0.1, 0], "text": "b"},
+            {"features": [0.8, 0.2, 0], "text": "c"},
+        ])
+        self.assertEqual(result["data_quality"], "explicit")
+        self.assertEqual(result["valid_sample_count"], 3)
+        self.assertGreaterEqual(result["stability"], 0.0)
+        self.assertLessEqual(result["stability"], 1.0)
+
+    def test_line_orientation_is_projective(self):
+        a = self.analyzer._normalize([1.0, 0.0, 0.0])
+        b = self.analyzer._normalize([-1.0, 0.0, 0.0])
+        self.assertAlmostEqual(self.analyzer._line_angle(a, b), 0.0)
+
+    def test_zero_vectors_are_not_counted_as_valid(self):
+        result = self.analyzer.analyze_emotional_flow([
+            {"features": [0, 0, 0]},
+            {"features": [1, 0, 0]},
+        ])
+        self.assertEqual(result["valid_sample_count"], 1)
+        self.assertEqual(result["data_quality"], "explicit")
+
+    def test_dimension_mismatch_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.analyzer.analyze_emotional_flow([
+                {"features": [1, 0, 0]},
+                {"features": [1, 0, 0, 0]},
+            ])
+
+
+if __name__ == "__main__":
+    unittest.main()
