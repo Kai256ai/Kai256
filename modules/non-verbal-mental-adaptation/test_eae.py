@@ -92,6 +92,23 @@ class EAEV03Tests(unittest.TestCase):
                                                          True, ["followup-1"], 4.0)
         self.assertEqual(result.status, AdaptationStatus.REVERSED)
 
+    def test_persistence_missing_adaptation_feature_is_insufficient_data(self):
+        self.engine.propose_adaptation("ad1", "agent-A", self.source.fingerprint,
+                                       {"focus": 0.0, "tempo": 0.0},
+                                       {"focus": 1.0, "tempo": 1.0}, 2.0, 1.0)
+        result = self.engine.record_persistence_followup(
+            "ad1", {"focus": 0.9}, 2.0, True, ["followup-1"], 4.0
+        )
+        self.assertEqual(result.status, AdaptationStatus.INSUFFICIENT_DATA)
+
+    def test_persistence_elapsed_must_match_timestamps(self):
+        self.engine.propose_adaptation("ad1", "agent-A", self.source.fingerprint,
+                                       {"focus": 0.0}, {"focus": 1.0}, 2.0, 1.0)
+        with self.assertRaises(ValueError):
+            self.engine.record_persistence_followup(
+                "ad1", {"focus": 0.9}, 10.0, True, ["followup-1"], 4.0
+            )
+
     def test_persistence_followup_is_single_transition(self):
         self.engine.propose_adaptation("ad1", "agent-A", self.source.fingerprint,
                                        {"focus": 0.0}, {"focus": 1.0}, 2.0)
@@ -108,6 +125,15 @@ class EAEV03Tests(unittest.TestCase):
                                                   {"focus": 0.8}, ["transfer-1"])
         self.assertEqual(result.transfer_status, TransferStatus.TRANSFERRED)
 
+    def test_transfer_missing_adaptation_feature_is_insufficient_data(self):
+        self.engine.propose_adaptation("ad1", "agent-A", self.source.fingerprint,
+                                       {"focus": 0.0, "tempo": 0.0},
+                                       {"focus": 1.0, "tempo": 1.0}, 2.0)
+        result = self.engine.record_transfer_test(
+            "ad1", self.target.fingerprint, {"focus": 0.8}, ["transfer-1"]
+        )
+        self.assertEqual(result.transfer_status, TransferStatus.INSUFFICIENT_DATA)
+
     def test_observer_comparison_matches_same_conditions(self):
         observed = env(True, observer_intensity=0.5)
         self.engine.record_environment(observed)
@@ -118,6 +144,19 @@ class EAEV03Tests(unittest.TestCase):
         self.assertEqual(result["groups"][0]["conditions_fingerprint"],
                          result["groups"][1]["conditions_fingerprint"])
         self.assertEqual(result["causal_status"], "not_established")
+
+    def test_observer_intensity_is_preserved_as_a_separate_exposure_level(self):
+        low = env(True, observer_intensity=0.2)
+        high = env(True, observer_intensity=0.8)
+        self.engine.record_environment(low)
+        self.engine.record_environment(high)
+        self.engine.record_action("a-low", "agent-A", low.fingerprint, "task", 2.0, 0.4)
+        self.engine.record_action("a-high", "agent-A", high.fingerprint, "task", 3.0, 0.7)
+        result = self.engine.compare_observer_effect(["a-low", "a-high"])
+        self.assertEqual(len(result["groups"]), 2)
+        self.assertEqual(
+            [g["observation_intensity"] for g in result["groups"]], [0.2, 0.8]
+        )
 
     def test_goal_activation_uses_optimistic_version_check(self):
         self.engine.goals.register(GoalFunctionVersion("goal", "1", "first", "ref-1"))
