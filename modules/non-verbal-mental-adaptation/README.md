@@ -83,7 +83,7 @@ Use the environment fingerprint returned by `environment.fingerprint` when recor
 - observer comparison grouped by conditions excluding observer exposure;
 - versioned goal-function metadata and guarded activation;
 - reproducibility record with protocol, seed, event count and environment fingerprints;
-- standard-library regression tests.
+- standard-library regression tests (24 cases in the current branch; latest CI result pending).
 
 ## Integration boundaries
 
@@ -101,7 +101,7 @@ Use the environment fingerprint returned by `environment.fingerprint` when recor
 - Follow-up classification uses direction-of-change signatures; domain-specific thresholds and measurement reliability need protocol-level configuration.
 - Evidence references are caller-supplied and are not independently authenticated.
 - No live Humanity Lens, KaiCascadeBoard, KaiOperator, GRG or KaiSpace adapter is claimed.
-- The tests are authored but have **not yet been executed in this publishing session**. GitHub Actions / local runtime results must be checked before treating the test suite as passing.
+- The initial 20-case suite passed on GitHub Actions with Python 3.12. Four additional regression cases have since been added for incomplete signals, elapsed-time integrity and observer-intensity levels; their CI result is pending.
 
 ## Research and safety boundary
 
