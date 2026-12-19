@@ -25,6 +25,9 @@ jobs:
       - name: Grassmann flow regression and legacy integration tests
         if: always()
         run: python -m unittest test_grassmann_flow -v
+      - name: Praworzadnosc gateway regression tests
+        if: always()
+        run: python -m unittest test_praworzadnosc_gateway -v
       - name: Runtime diagnostics
         if: always()
         run: python tools/kaisnake_runtime.py --execute > kaisnake-runtime.json
