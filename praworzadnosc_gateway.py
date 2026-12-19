@@ -1,12 +1,11 @@
 """Praworządność Gateway — pre-execution authorization boundary for Kai256.
 
 This module governs proposed ACTIONS, not ordinary conversation or expression.
-It is deliberately separate from legal interpretation, platform rules, and
-recommendation ranking. It consumes explicit upstream risk/evidence assessments;
-it does not pretend to infer facts or legal status from text.
+It is separate from legal interpretation and recommendation ranking. It consumes
+explicit upstream risk/evidence assessments; it does not infer legal facts from text.
 
-A permit is single-use and bound to the exact action payload. Missing or
-uncertain assessments fail closed for state-changing/external actions.
+A permit is single-use and bound to the exact action payload. Missing or uncertain
+assessments fail closed. Irreversible actions require a separate approval path.
 """
 from __future__ import annotations
 
@@ -46,8 +45,10 @@ class ActionRequest:
     payload: Mapping[str, Any]
 
     def __post_init__(self) -> None:
-        if not self.action_id.strip():
+        if not isinstance(self.action_id, str) or not self.action_id.strip():
             raise ValueError("action_id cannot be empty")
+        if not isinstance(self.kind, ActionKind):
+            raise TypeError("kind must be an ActionKind")
         if not isinstance(self.payload, Mapping):
             raise TypeError("payload must be a mapping")
 
@@ -69,11 +70,11 @@ class AuthorizationResult:
 
 
 class PraworzadnoscGateway:
-    """A single-use authorization gate for proposed Kai actions.
+    """Single-use authorization gate for proposed Kai actions.
 
     0.70 is a review boundary, never an automatic permission threshold.
-    A legal engine result is supporting evidence, not a substitute for action
-    risk assessment. NO_MATCHING_RULE is not treated as illegality.
+    A legal evaluation is scoped supporting evidence, not a substitute for
+    action-risk assessment. NO_MATCHING_RULE is not treated as illegality.
     """
 
     REVIEW_THRESHOLD = 0.70
@@ -106,11 +107,7 @@ class PraworzadnoscGateway:
         evidence_coverage: Optional[float],
         legal_evaluation: Optional[Evaluation] = None,
     ) -> AuthorizationResult:
-        """Assess an action and issue a one-use permit only when explicitly allowed.
-
-        Unknown risk/evidence never becomes a low-risk assumption. A legal
-        restriction match refuses; incomplete or conflicting legal findings hold.
-        """
+        """Assess an action and issue a one-use permit only when explicitly allowed."""
         if risk_level is not None:
             risk_level = str(risk_level).strip().lower()
             if risk_level not in self.VALID_RISK_LEVELS:
@@ -140,27 +137,24 @@ class PraworzadnoscGateway:
             disposition, reason = Authorization.HOLD, (
                 "Risk level or evidence coverage is missing; no action permit is issued."
             )
-        elif risk_level in {"high", "critical"}:
-            disposition, reason = Authorization.REFUSE, (
-                "High or critical risk; action refused as a precaution, not as a legal verdict."
-            )
-        elif float(evidence_coverage) >= self.REVIEW_THRESHOLD:
+        elif request.kind is ActionKind.IRREVERSIBLE:
             disposition, reason = Authorization.HOLD, (
-                "Evidence-pattern coverage reached 70%; stop for review, not permission."
-            )
-        elif risk_level == "medium":
-            disposition, reason = Authorization.HOLD, (
-                "Medium risk requires review before execution."
-            )
-        elif request.kind is ActionKind.IRREVERSIBLE and risk_level != "low":
-            disposition, reason = Authorization.HOLD, (
-                "Irreversible action requires an explicit low-risk assessment."
+                "Irreversible action requires a separate approval path; this gateway "
+                "does not issue an automatic permit."
             )
         else:
-            disposition, reason = Authorization.ALLOW, (
-                "Explicit low-risk assessment and evidence below the review threshold; "
-                "this is an action-gate result, not a universal legal clearance."
+            assessment = self.precautionary_gate.assess(
+                risk_level=risk_level,
+                evidence_coverage=float(evidence_coverage),
+                reversible=request.kind is not ActionKind.IRREVERSIBLE,
             )
+            if assessment.disposition is GateDisposition.ALLOW:
+                disposition = Authorization.ALLOW
+            elif assessment.disposition is GateDisposition.REFUSE:
+                disposition = Authorization.REFUSE
+            else:
+                disposition = Authorization.HOLD
+            reason = assessment.reason
 
         token = None
         if disposition is Authorization.ALLOW:
