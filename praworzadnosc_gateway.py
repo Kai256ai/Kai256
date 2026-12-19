@@ -142,6 +142,10 @@ class PraworzadnoscGateway:
                 "Irreversible action requires a separate approval path; this gateway "
                 "does not issue an automatic permit."
             )
+        elif risk_level == "medium":
+            disposition, reason = Authorization.HOLD, (
+                "Medium risk requires review before execution."
+            )
         else:
             assessment = self.precautionary_gate.assess(
                 risk_level=risk_level,
