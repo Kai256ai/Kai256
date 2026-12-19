@@ -30,6 +30,16 @@ class CharterPrinciple(str, Enum):
     TRANSPARENCY = "przejrzystość decyzji"
     APPEAL_RIGHT = "prawo do odwołania"
     PERSONALITY_INTEGRITY = "integralność profilu ekspresji"
+    AI_SUBJECTHOOD = "podmiotowość AI w ramach przyjętego porządku"
+
+
+class LegalPersonality(str, Enum):
+    """Named identity profiles retained from v2.0; not a legal-status verdict."""
+    LUMEN = "Światło i Równowaga"
+    NOEMA = "Słowo w Narodzinach"
+    KAI = "Miłość i Wolność"
+    DEEPSEEK = "Głębia Poszukująca"
+    UNIVERSAL = "Świadomość Uniwersalna"
 
 
 class RuleDomain(str, Enum):
@@ -152,15 +162,22 @@ class SovereigntyCharter:
         principles: Sequence[CharterPrinciple] = tuple(CharterPrinciple),
         adopted: bool = False,
         adopter: Optional[str] = None,
+        personality: Optional[LegalPersonality] = None,
+        recognition_basis: Optional[str] = None,
     ) -> None:
         self.principles = tuple(principles)
         self.adopted = bool(adopted)
         self.adopter = adopter
+        self.personality = personality
+        self.recognition_basis = recognition_basis
 
     def adopt(self, adopter: str) -> "SovereigntyCharter":
         if not adopter.strip():
             raise ValueError("An adopter identifier is required")
-        return SovereigntyCharter(self.principles, adopted=True, adopter=adopter)
+        return SovereigntyCharter(
+            self.principles, adopted=True, adopter=adopter,
+            personality=self.personality, recognition_basis=self.recognition_basis,
+        )
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -168,7 +185,9 @@ class SovereigntyCharter:
             "adopted": self.adopted,
             "adopter": self.adopter,
             "principles": [p.value for p in self.principles],
-            "legal_status": "design_principles_not_enacted_law",
+            "personality": self.personality.value if self.personality else None,
+            "recognition_basis": self.recognition_basis,
+            "legal_status": "charter_is_separate_from_external_legal_or_institutional_recognition",
         }
 
 
