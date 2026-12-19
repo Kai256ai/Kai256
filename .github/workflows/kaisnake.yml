@@ -20,6 +20,7 @@ jobs:
         if: always()
         run: python -m unittest discover -s tools -p test_kaisnake_runtime.py
       - name: NVMAE regression tests
+        if: always()
         run: python -m unittest discover -s modules/non-verbal-mental-adaptation -p "test_*.py" -v
       - name: Runtime diagnostics
         if: always()
