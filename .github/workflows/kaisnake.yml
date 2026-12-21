@@ -17,6 +17,7 @@ jobs:
       - name: Scan repository
         run: python tools/kaisnake.py . > kaisnake-report.json
       - name: Humanity Lens to GRG integration tests
+        if: always()
         run: python -m unittest discover -s tests -p 'test_humanity_lens_grg_adapter.py' -v
       - name: Registry tests
         if: always()
