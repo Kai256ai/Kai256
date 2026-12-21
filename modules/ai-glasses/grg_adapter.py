@@ -53,16 +53,18 @@ class AIGlassesAdapter:
                     "human_ref", "alternatives", "responsibility_note",
                     "ai_engagement", "engagement_note"
                 ) if key in request}
+                subject_projections = engine.subject_projections(subject)
+                projection_evidence = {p.projection_id: p.evidence_id for p in subject_projections}
                 interpretation = engine.interpret(subject, statement, cite, **kwargs)
                 signal = interpretation.as_signal()
                 signals.append({
                     "signal_type": "AI_GLASSSES_INTERPRETATION",
                     "subject_id": subject,
-                    "evidence_ids": sorted(signal.get("cited", ())),
+                    "evidence_ids": sorted({projection_evidence[pid] for pid in signal.get("cited", ()) if pid in projection_evidence}),
                     "interpretation": signal,
                 })
                 summaries.append(signal)
-                for projection in engine.subject_projections(subject):
+                for projection in subject_projections:
                     evidence_ids.add(projection.evidence_id)
                     status = _STATUS.get(projection.status.value, EpistemicStatus.UNRESOLVED)
                     observations.append(GridObservation(
