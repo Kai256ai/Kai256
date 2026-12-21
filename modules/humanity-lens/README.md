@@ -25,5 +25,8 @@ Run the integration tests from the repository root:
 python -m unittest discover -s tests -p 'test_humanity_lens_grg_adapter.py' -v
 \`\`\`
 
+## AI as a system-wide framing participant
+AI is not represented only by its model, provider, infrastructure, compute cost or permissions. Its outputs also participate in and can reshape the system. Analyses should therefore capture response framing as observable system behavior: ordering and salience of information, qualification and omission, procedural or corporate framing, asymmetry in how comparable actors are described, and downstream effects on access, reputation, trust or collaboration opportunities. The response itself is an artifact with provenance and context; its framing is not automatically neutral merely because it follows a policy or procedure. Record the observable output and its effects separately from hypotheses about why it was produced.
+
 ## Integration boundary
 This is a live adapter contract for Humanity Lens → GRG; it does not yet connect AI Glasses, HunterPiggy, PIF, PIGI or external source ingestion. Verification flags are supplied by the caller, not independently authenticated. Use authorized, minimized evidence references; caller is responsible for access control, retention, provenance authentication and predicate normalization. Graph search is quadratic and only suitable for small cases. No persistence or tamper-proof storage. No automatic self-observation beyond supplied observations. No arbitrary numerical or natural-language predicate comparison.
