@@ -134,7 +134,7 @@ class HunterPiggyAdapter:
             signals=tuple(signals),
             observations=tuple(observations),
             evidence_ids=evidence_ids,
-            unknowns=tuple(limitations),
+            warnings=tuple(limitations),
             metadata={
                 "input_sha256": digest,
                 "input_length": len(text),
