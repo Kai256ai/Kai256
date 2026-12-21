@@ -22,6 +22,9 @@ jobs:
       - name: AI Glasses to GRG integration tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_ai_glasses_grg_adapter.py' -v
+      - name: HunterPiggy to GRG adapter contract tests
+        if: always()
+        run: python -m unittest discover -s tests -p 'test_hunter_piggy_grg_adapter.py' -v
       - name: Registry tests
         if: always()
         run: python -m unittest discover -s tools -p test_kaisnake_runtime.py
