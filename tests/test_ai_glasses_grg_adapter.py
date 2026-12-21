@@ -50,6 +50,7 @@ class AIGlassesGRGAdapterTests(unittest.TestCase):
         self.assertEqual(output.module_id, "ai_glasses")
         self.assertEqual(output.status, ModuleStatus.COMPLETE)
         self.assertEqual(output.evidence_ids, ("log", "policy"))
+        self.assertEqual(output.signals[0]["evidence_ids"], ["log", "policy"])
         self.assertEqual({x.epistemic_status for x in output.observations},
                          {EpistemicStatus.DOCUMENTED, EpistemicStatus.OBSERVED})
         self.assertEqual(output.signals[0]["interpretation"]["claim_status"], "hypothesis")
