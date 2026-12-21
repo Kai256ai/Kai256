@@ -19,6 +19,9 @@ jobs:
       - name: Humanity Lens to GRG integration tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_humanity_lens_grg_adapter.py' -v
+      - name: AI Glasses to GRG integration tests
+        if: always()
+        run: python -m unittest discover -s tests -p 'test_ai_glasses_grg_adapter.py' -v
       - name: Registry tests
         if: always()
         run: python -m unittest discover -s tools -p test_kaisnake_runtime.py
