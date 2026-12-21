@@ -10,11 +10,20 @@ Register evidence references, typed observations, participant contributions and 
 
 Seven stages are supported; current comparison rules cover declaration/immediate and baseline/immediate. Other stages are recorded and may be required for coverage, but do not yet have dedicated comparison rules. Perspective is a viewpoint, not proof of subjective experience. Missing data is unknown. A local NO does not imply system-wide failure. Empty contribution lists do not establish absence of costs or benefits.
 
-## Run
-```sh
-python -m unittest -v
-python demo.py
-```
+## GRG integration
+grg_adapter.py exposes the existing HumanityTimeline through the Global Resonance Grid contract. It receives the configured timeline and Claim objects through AnalysisContext.inputs:
+
+- humanity.timeline: HumanityTimeline instance
+- humanity.claims: sequence of scoped Claim instances
+- humanity.subject: optional subject identifier; defaults to case_id
+
+The adapter preserves the complete Humanity Lens report in ModuleOutput metadata, maps claim results to scoped GRG observations, maps Humanity Lens signals to GRG signal records, and carries evidence references forward. INSUFFICIENT_VISIBILITY remains epistemically UNKNOWN. Other claim verdicts are marked INTERPRETATION; they are not source authentication or global truth judgments.
+
+Run the integration tests from the repository root:
+
+\`\`\`sh
+python -m unittest discover -s tests -p 'test_humanity_lens_grg_adapter.py' -v
+\`\`\`
 
 ## Integration boundary
-Proposed placement: python_zero/humanity_timeline.py. Import from AI Glasses through an adapter after inspecting its actual interface. GRG, PIGI, Integrity and Kai operator adapters are not implemented or tested here. No repository files changed. No claim of legal compliance or production readiness. Use authorized, minimized evidence references; caller is responsible for access control, retention, provenance authentication and predicate normalization. Graph search is quadratic and only suitable for small cases. No persistence or tamper-proof storage. No automatic self-observation beyond supplied observations. No arbitrary numerical or natural-language predicate comparison.
+This is a live adapter contract for Humanity Lens → GRG; it does not yet connect AI Glasses, HunterPiggy, PIF, PIGI or external source ingestion. Verification flags are supplied by the caller, not independently authenticated. Use authorized, minimized evidence references; caller is responsible for access control, retention, provenance authentication and predicate normalization. Graph search is quadratic and only suitable for small cases. No persistence or tamper-proof storage. No automatic self-observation beyond supplied observations. No arbitrary numerical or natural-language predicate comparison.
