@@ -173,7 +173,9 @@ Raport JSON jest deterministycznie serializowany w zakresie uporządkowania kluc
 | Continuity & Integrity v0.4.0 | Adapter istnieje; kontrakt sprawdzony na test double |
 | MPPE v0.4.3 | Adapter istnieje; kontrakt sprawdzony na test double |
 | PIF | Brak integracji; dostępny generyczny kontrakt callable |
-| AI Glasses / MSMPP | Brak integracji; dostępny generyczny kontrakt callable |
+| Humanity Lens v0.4.0 | Adapter live; test integracyjny z rzeczywistym HumanityTimeline |
+| AI Glasses / MSMPP v0.4.0 | Adapter live; test integracyjny z rzeczywistym AIGlasses |
+| HunterPiggy | Adapter kontraktowy; pipeline wstrzykiwany z osobnego repo; test z syntetycznym kontraktem, nie E2E |
 | Free Will / Agency | Protokół `DecisionGate`; brak integracji live |
 | Mathematical DJ / Allocator | `SchedulerPort`; brak podłączenia jako autorytatywny scheduler |
 | KaiOperator | Brak integracji; aktualny szkielet nie ma rejestru modułów |
