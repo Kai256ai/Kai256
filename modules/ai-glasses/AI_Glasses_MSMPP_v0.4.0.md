@@ -79,3 +79,9 @@ The default is `unresolved`. `IT_LOOKS_LIKE` does not automatically mean pause o
 ## 8. Next work
 
 The next architectural step is to define the upstream activity/perception adapter: how an AI turns available evidence into structured descriptions of actions, events, sequences, and patterns, while preserving source, time, scope, and uncertainty. This is distinct from the present module's job of organizing and comparing projections. A future integration can then connect AI Glasses to decision and execution layers without collapsing observation, engagement choice, and action into one state.
+
+## GRG integration
+
+`grg_adapter.py` exposes the existing AIGlasses engine through the Global Resonance Grid ModuleAdapter contract. Pass the configured engine and a sequence of interpretation requests through `AnalysisContext.inputs` as `ai_glasses.engine` and `ai_glasses.requests`. Each request contains `subject_id`, `statement`, and cited projection IDs; optional interpretation arguments are passed through unchanged. The adapter preserves source projection values and epistemic statuses, cited evidence references, divergences, limitations, AI engagement, and the original interpretation signal. Interpretations remain HYPOTHESIS; no truth or intent verdict is added.
+
+AI-generated response framing can be represented as projections only when the caller supplies explicit, sourced observations about ordering, salience, qualification, omission, procedural framing, or downstream effects. The adapter does not infer those properties from an answer automatically.
