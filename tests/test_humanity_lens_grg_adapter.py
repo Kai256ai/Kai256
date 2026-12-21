@@ -1,13 +1,32 @@
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "modules" / "humanity-lens"))
+MODULE_DIR = ROOT / "modules" / "humanity-lens"
 
-from humanity_timeline import Claim, Evidence, HumanityTimeline, Observation, Perspective, Stage
+
+def load_source(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+humanity = load_source("humanity_timeline_runtime", MODULE_DIR / "humanity_timeline.py")
+grg_adapter_module = load_source("humanity_lens_grg_adapter_runtime", MODULE_DIR / "grg_adapter.py")
+
 from global_resonance_grid import AnalysisContext, EpistemicStatus, GlobalResonanceGrid, ModuleStatus
-from grg_adapter import HumanityLensAdapter
+
+Claim = humanity.Claim
+Evidence = humanity.Evidence
+HumanityTimeline = humanity.HumanityTimeline
+Observation = humanity.Observation
+Perspective = humanity.Perspective
+Stage = humanity.Stage
+HumanityLensAdapter = grg_adapter_module.HumanityLensAdapter
 
 
 class HumanityLensGRGAdapterTests(unittest.TestCase):
