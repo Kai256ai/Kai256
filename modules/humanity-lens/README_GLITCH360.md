@@ -56,11 +56,7 @@ print(g.to_json("case-1"))
 
 ## Integration boundary
 
-`as_humanity_lens_flows(subject)` exports generic edge dictionaries. `GlitchModuleAdapter.execute(context)` returns a dependency-free payload. The adapter deliberately does **not** import or assume a specific `Global Resonance Grid` API: map its payload to the actual GRG `ModuleOutput` schema only after checking that schema in the target repository.
-
-## Next integration step
-
-Place the two Python files under `modules/humanity-lens/`, run the tests in the repository environment, then connect the adapter to the real Humanity Lens / GRG interfaces. No automatic publishing to the Observatory is performed.
+`Glitch360GRGAdapter` implements the repository's actual `ModuleAdapter` contract and is activated through `register_glitch360(grid, engine)`. `GlitchModuleAdapter.execute(context)` remains only as a legacy generic payload bridge. No automatic publishing to the Observatory is performed.
 
 ## Global Resonance Grid integration
 
