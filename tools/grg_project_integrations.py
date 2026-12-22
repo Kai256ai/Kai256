@@ -150,7 +150,7 @@ class HumanityLensAdapter:
             warnings=tuple(report.get("limitations", ())),
             metadata=_plain({k: report.get(k) for k in (
                 "schema", "claims", "coverage", "consequence_vector", "graph"
-            )}},
+            )}),
         )
 
 
