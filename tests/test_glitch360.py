@@ -4,7 +4,10 @@
 import json
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules" / "humanity-lens"))
 
 from glitch360 import (
     AIObservationRecord, Declaration, Epistemic, Evidence, FlowKind,
@@ -168,13 +171,19 @@ class Glitch360Tests(unittest.TestCase):
         self.flow("f", "a", "b", FlowKind.MONEY_IN)
         self.assertTrue(self.g.self_check())
 
-    def test_adapter_is_dependency_free(self):
-        class Context:
-            case_id = "case"
-            snapshot_id = "snap"
-        result = GlitchModuleAdapter(self.g).execute(Context())
-        self.assertEqual(result["module_id"], "glitch_360")
-        self.assertIn("raw_payload", result)
+    def test_adapter_registers_and_runs_through_real_grg_contract(self):
+        from global_resonance_grid import AnalysisContext, GlobalResonanceGrid, ModuleOutput, ModuleStatus
+        grid = GlobalResonanceGrid()
+        grid.register(GlitchModuleAdapter(self.g))
+        self.assertIn(("glitch_360", "0.3.0"), grid.registered_modules())
+        context = AnalysisContext(case_id="case", snapshot_id="snap", scope="integration-test", required_modules=("glitch_360",))
+        report = grid.run(context)
+        outputs = [o for o in report.module_outputs if o.module_id == "glitch_360"]
+        self.assertEqual(len(outputs), 1)
+        self.assertIsInstance(outputs[0], ModuleOutput)
+        self.assertEqual(outputs[0].status, ModuleStatus.INCOMPLETE)
+        self.assertTrue(outputs[0].unknowns)
+        self.assertEqual(report.missing_required_modules, ())
 
 if __name__ == "__main__":
     unittest.main()
