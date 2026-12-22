@@ -6,6 +6,7 @@ Upstream systems supply typed engines or an already-ingested Observatory batch.
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -13,7 +14,6 @@ from global_resonance_grid import (
     AnalysisContext, EpistemicStatus, GlobalResonanceGrid, ModuleOutput,
     ModuleStatus, Observation, ContinuityIntegrityAdapter, MPPEAdapter,
 )
-from modules.humanity_lens.glitch360 import GlitchModuleAdapter
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +24,7 @@ def _load(path: str, module_name: str):
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load project module: {path}")
     module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -176,7 +177,8 @@ def build_project_grid(*, glitch_engine=None, config=None) -> GlobalResonanceGri
     grid = GlobalResonanceGrid(config)
     grid.register(ContinuityIntegrityAdapter())
     grid.register(MPPEAdapter())
-    grid.register(GlitchModuleAdapter(glitch_engine))
+    glitch_module = _load("modules/humanity-lens/glitch360.py", "_kai256_glitch360_integration")
+    grid.register(glitch_module.GlitchModuleAdapter(glitch_engine))
     grid.register(AIGlassesAdapter())
     grid.register(HumanityLensAdapter())
     grid.register(ObservatoryBatchAdapter())
