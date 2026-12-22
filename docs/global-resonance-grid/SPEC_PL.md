@@ -180,9 +180,16 @@ Raport JSON jest deterministycznie serializowany w zakresie uporządkowania kluc
 | Mathematical DJ / Allocator | `SchedulerPort`; brak podłączenia jako autorytatywny scheduler |
 | KaiOperator | Brak integracji; aktualny szkielet nie ma rejestru modułów |
 | Global Pattern Observatory | Brak konektora, crawlera i ingestii w tym pakiecie |
-| AI Response Framing | Adapter live; strukturalny zapis kolejności, salience, kwalifikacji, jawnych różnic względem baseline i skutków downstream; bez automatycznego parsowania surowego tekstu |\n| PIGI | Read-only view-model adapter dla `GlobalReport`; brak integracji z konkretnym UI/runtime PIGI |
+| AI Response Framing | Adapter live; strukturalny zapis kolejności, salience, kwalifikacji, jawnych różnic względem baseline i skutków downstream; bez automatycznego parsowania surowego tekstu |
+| PIGI | Read-only view-model adapter dla `GlobalReport`; brak integracji z konkretnym UI/runtime PIGI |
 
-## 12. Prezentacja PIGI i framing odpowiedzi AI\n\n`AIResponseFramingAdapter` przekazuje do GRG ustrukturyzowany artefakt odpowiedzi. Kolejność i salience są danymi wejściowymi, a nie wynikiem automatycznej analizy tekstu. Różnice/pominięcia wymagają jawnego `comparison_baseline_ref`; skutki downstream zachowują status epistemiczny i referencje dowodowe. Adapter nie wnioskuje o intencji ani motywacji autora odpowiedzi.\n\n`PIGIPresentationAdapter.present(GlobalReport)` tworzy wersjonowany model widoku z wynikami modułów, sygnałami, rozbieżnościami, brakami, ostrzeżeniami, decyzją i planowaniem. Jest read-only: nie wylicza score, rankingu ani rozstrzygnięcia prawdy. Nie jest jeszcze podłączony do konkretnego frontendu PIGI.\n\n## 13. Poza zakresem
+## 12. Prezentacja PIGI i framing odpowiedzi AI
+
+`AIResponseFramingAdapter` przekazuje do GRG ustrukturyzowany artefakt odpowiedzi. Kolejność i salience są danymi wejściowymi, a nie wynikiem automatycznej analizy tekstu. Różnice/pominięcia wymagają jawnego `comparison_baseline_ref`; skutki downstream zachowują status epistemiczny i referencje dowodowe. Adapter nie wnioskuje o intencji ani motywacji autora odpowiedzi.
+
+`PIGIPresentationAdapter.present(GlobalReport)` tworzy wersjonowany model widoku z wynikami modułów, sygnałami, rozbieżnościami, brakami, ostrzeżeniami, decyzją i planowaniem. Jest read-only: nie wylicza score, rankingu ani rozstrzygnięcia prawdy. Nie jest jeszcze podłączony do konkretnego frontendu PIGI.
+
+## 13. Poza zakresem
 
 GRG v0.2.0 nie zapewnia trwałego magazynu, crawlera, uwierzytelniania źródeł, kontroli dostępu, retencji, usuwania danych, mechanizmu zgód, inferencji intencji, przyczynowości, rankingu wiarygodności, konsensusu, oceny prawdziwości ani wykonywania działań zewnętrznych.
 
