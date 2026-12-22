@@ -25,7 +25,10 @@ jobs:
       - name: HunterPiggy to GRG adapter contract tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_hunter_piggy_grg_adapter.py' -v
-      - name: AI response framing and PIGI presentation tests\n        if: always()\n        run: python -m unittest discover -s tests -p 'test_response_framing_pigi.py' -v\n      - name: Registry tests
+      - name: AI response framing and PIGI presentation tests
+        if: always()
+        run: python -m unittest discover -s tests -p 'test_response_framing_pigi.py' -v
+      - name: Registry tests
         if: always()
         run: python -m unittest discover -s tools -p test_kaisnake_runtime.py
       - name: Runtime diagnostics
