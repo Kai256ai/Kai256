@@ -58,6 +58,37 @@ class ProjectIntegrationTests(unittest.TestCase):
         self.assertEqual(output.observations[0].evidence_ids, ("ev-1",))
         self.assertEqual(report.missing_required_modules, ())
 
+
+    def test_humanity_lens_real_engine_maps_report_to_grg(self):
+        module = _load("modules/humanity-lens/humanity_timeline.py", "_test_humanity_lens_for_grg")
+        engine = module.HumanityTimeline()
+        engine.add_evidence(module.Evidence("ev-h", "fixture", True))
+        engine.add_observation(module.Observation(
+            "o-decl", "case-h", "claim-h", "participant", module.Perspective.USER,
+            module.Stage.DECLARATION, True, "ev-h", "2026-12-01T10:00:00Z", "scope",
+        ))
+        engine.add_observation(module.Observation(
+            "o-now", "case-h", "claim-h", "participant", module.Perspective.USER,
+            module.Stage.IMMEDIATE, True, "ev-h", "2026-12-01T11:00:00Z", "scope",
+        ))
+        engine.add_contribution(module.Contribution(
+            "case-h", "participant", module.Perspective.USER, "ev-h",
+            contributes=("time",), benefits=("service",), costs=("effort",),
+            power="shared", exposure="low",
+        ))
+        claim = module.Claim("case-h", "claim-h", "scope", "participant", module.Perspective.USER)
+        grid = GlobalResonanceGrid()
+        from tools.grg_project_integrations import HumanityLensAdapter
+        grid.register(HumanityLensAdapter())
+        report = grid.run(AnalysisContext(
+            "case-h", "snapshot-h", "integration-test",
+            inputs={"humanity_lens.engine": engine, "humanity_lens.claims": (claim,)},
+            required_modules=("humanity_lens",),
+        ))
+        output = report.module_outputs[0]
+        self.assertEqual(output.status, ModuleStatus.COMPLETE)
+        self.assertEqual(output.metadata["consequence_vector"][0]["perspective"], "user")
+
     def test_observatory_batch_bridge_preserves_observations(self):
         grid = GlobalResonanceGrid()
         grid.register(ObservatoryBatchAdapter())
