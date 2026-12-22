@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+from enum import Enum
+from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -27,6 +29,18 @@ def _load(path: str, module_name: str):
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, Enum):
+        return value.value
+    if is_dataclass(value):
+        return _plain(asdict(value))
+    if isinstance(value, Mapping):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_plain(v) for v in value]
+    return value
 
 
 def _missing(module_id: str, version: str, key: str) -> ModuleOutput:
@@ -134,9 +148,9 @@ class HumanityLensAdapter:
             signals=signals, evidence_ids=tuple(sorted(evidence_ids)),
             unknowns=tuple(sorted(set(unknowns))),
             warnings=tuple(report.get("limitations", ())),
-            metadata={k: report.get(k) for k in (
+            metadata=_plain({k: report.get(k) for k in (
                 "schema", "claims", "coverage", "consequence_vector", "graph"
-            )},
+            )}},
         )
 
 
