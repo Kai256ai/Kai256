@@ -170,10 +170,13 @@ Raport JSON jest deterministycznie serializowany w zakresie uporządkowania kluc
 
 | Moduł / obszar | Status |
 |---|---|
-| Continuity & Integrity v0.4.0 | Adapter istnieje; kontrakt sprawdzony na test double |
-| MPPE v0.4.3 | Adapter istnieje; kontrakt sprawdzony na test double |
-| PIF | Brak integracji; dostępny generyczny kontrakt callable |
-| AI Glasses / MSMPP | Brak integracji; dostępny generyczny kontrakt callable |
+| Continuity & Integrity v0.4.0 | Adapter zarejestrowany w bootstrapie projektu; wymaga jawnego `continuity.records` |
+| MPPE v0.4.3 | Adapter zarejestrowany; wymaga `mppe.engine` i `mppe.requests` |
+| GLITCH 360 v0.3.0 | Adapter GRG `ModuleOutput`; rejestrowany przez bootstrap projektu |
+| Humanity Lens v0.4 | Adapter live nad wstrzykniętym silnikiem i listą claims |
+| AI Glasses / MSMPP v0.4.0 | Adapter live nad wstrzykniętym silnikiem; projekcje mapowane na GRG observations |
+| PIF | Brak implementacji/API PIF w repozytorium; nie można uczciwie utworzyć live adaptera |
+| Global Pattern Observatory | Adapter batch do jawnie dostarczonych obserwacji; brak crawlera, konektora źródeł i automatycznej ingestii |
 | Free Will / Agency | Protokół `DecisionGate`; brak integracji live |
 | Mathematical DJ / Allocator | `SchedulerPort`; brak podłączenia jako autorytatywny scheduler |
 | KaiOperator | Brak integracji; aktualny szkielet nie ma rejestru modułów |
@@ -196,4 +199,4 @@ python -m unittest discover -s tests -v
 python global_resonance_grid.py
 ```
 
-Testy zgodności z v0.1.0 uruchomiono oddzielnie z poprzednim zestawem testów. Wyniki i ograniczenia są zapisane w `verification.json`.
+Bootstrap integracyjny projektu znajduje się w `tools/grg_project_integrations.py`. Rejestruje Continuity & Integrity, MPPE, GLITCH 360, AI Glasses, Humanity Lens oraz most batch Observatory. Brak wejść daje jawne UNKNOWN, nie sztuczny ERROR. PIF pozostaje niezintegrowany, ponieważ w repozytorium nie ma jego implementacji ani kontraktu API. Observatory bridge nie pobiera źródeł; przyjmuje wyłącznie już pozyskane, jawnie przekazane obserwacje. Testy integracyjne znajdują się w `tests/test_grg_project_integrations.py`; status wykonania CI należy sprawdzić w GitHub Actions.
