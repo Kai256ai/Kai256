@@ -201,6 +201,6 @@ def build_project_grid(*, glitch_engine=None, config=None) -> GlobalResonanceGri
 
 def project_required_modules() -> tuple[str, ...]:
     return (
-        "continuity_integrity", "mppe", "glitch_360", "ai_glasses",
-        "humanity_lens", "global_pattern_observatory",
+        "continuity_integrity", "mppe", "pass_it_forward", "glitch_360",
+        "ai_glasses", "humanity_lens", "global_pattern_observatory",
     )
