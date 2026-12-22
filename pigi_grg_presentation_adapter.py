@@ -78,7 +78,10 @@ class PIGIPresentationAdapter:
             "divergences": _plain(data.get("divergences", ())),
             "resonance_signals": _plain(data.get("resonance_signals", ())),
             "decision": _plain(data.get("decision")),
-            "planning": {\n                "status": _plain(data.get("planning_status", data.get("planning", {}).get("status") if isinstance(data.get("planning"), Mapping) else None)),\n                "scheduler_result": _plain(data.get("scheduler_result", data.get("planning", {}).get("scheduler_result") if isinstance(data.get("planning"), Mapping) else None)),\n            },
+            "planning": {
+                "status": _plain(data.get("planning_status", data.get("planning", {}).get("status") if isinstance(data.get("planning"), Mapping) else None)),
+                "scheduler_result": _plain(data.get("scheduler_result", data.get("planning", {}).get("scheduler_result") if isinstance(data.get("planning"), Mapping) else None)),
+            },
             "limitations": [
                 "Presentation only: no independent verification, truth score or ranking.",
                 "Agreement and shared evidence do not establish independent corroboration.",
