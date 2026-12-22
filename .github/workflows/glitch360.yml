@@ -5,8 +5,13 @@ on:
     paths:
       - "modules/humanity-lens/glitch360.py"
       - "modules/humanity-lens/README_GLITCH360.md"
+      - "modules/ai-glasses/**"
+      - "tools/grg_project_integrations.py"
       - "tests/test_glitch360.py"
+      - "tests/test_grg_project_integrations.py"
       - "global_resonance_grid.py"
+      - "continuity_integrity.py"
+      - "mppe.py"
       - ".github/workflows/glitch360.yml"
   pull_request:
     paths:
@@ -28,4 +33,6 @@ jobs:
         with:
           python-version: "3.10"
       - name: Run GLITCH 360 and GRG integration tests
-        run: python -m unittest discover -s tests -p "test_glitch360.py" -v
+        run: |
+          python -m py_compile global_resonance_grid.py continuity_integrity.py mppe.py modules/humanity-lens/glitch360.py modules/ai-glasses/ai_glasses.py tools/grg_project_integrations.py
+          python -m unittest discover -s tests -v
