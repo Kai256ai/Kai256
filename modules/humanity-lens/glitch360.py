@@ -634,28 +634,90 @@ def load_sessions(path: str | Path) -> List[AIObservationRecord]:
     return out
 
 class GlitchModuleAdapter:
-    """Dependency-free bridge payload. Map it to the installed GRG schema explicitly."""
+    """Native Global Resonance Grid adapter.
+
+    Expects the GRG public contract:
+      analyze(AnalysisContext) -> ModuleOutput
+    The domain engine remains independently usable without GRG installed.
+    """
     module_id = "glitch_360"
     version = __version__
 
     def __init__(self, engine: Optional[Glitch360] = None) -> None:
         self.engine = engine or Glitch360()
 
-    def execute(self, context: Any) -> Dict[str, Any]:
-        case_id = getattr(context, "case_id", None)
-        snapshot_id = getattr(context, "snapshot_id", "unspecified")
-        _required("context.case_id", case_id)
-        report = self.engine.analyze(case_id)
-        return {"module_id": self.module_id, "version": self.version,
-                "status": "REVIEW_REQUIRED" if any(
-                    s["code"] == "CONTRADICTED_FLOW_DETECTED" for s in report["signals"]
-                ) else "COMPLETE",
-                "observations": [{"id": f"obs-glitch-{snapshot_id}",
-                    "comparison_key": "glitch.chains_count",
-                    "value": report["counts"]["chains_count"],
-                    "epistemic_status": Epistemic.HYPOTHESIS.value}],
-                "warnings": [s["code"] for s in report["signals"]],
-                "raw_payload": report}
+    def analyze(self, context: Any) -> Any:
+        try:
+            from global_resonance_grid import ModuleOutput, ModuleStatus
+        except ImportError as exc:
+            raise RuntimeError("global_resonance_grid.py is not importable") from exc
+
+        subject = getattr(context, "case_id", None)
+        inputs = getattr(context, "inputs", {}) or {}
+        subject = inputs.get("glitch.subject_id", subject)
+        _required("context.case_id / glitch.subject_id", subject)
+        engine = inputs.get("glitch.engine", self.engine)
+        if not isinstance(engine, Glitch360):
+            raise TypeError("context.inputs['glitch.engine'] must be Glitch360")
+        report = engine.analyze(subject)
+
+        evidence_ids = sorted({
+            flow.evidence_id for flow in engine.flows.values()
+            if flow.subject == subject
+        } | {
+            declaration.evidence_id for declaration in engine.declarations.values()
+            if declaration.subject == subject
+        })
+
+        signals = []
+        for signal in report["signals"]:
+            item = dict(signal)
+            item["subject_id"] = subject
+            item["signal_type"] = item.get("code", "GLITCH_SIGNAL")
+            if "flow_ids" in item:
+                flow_ids = set(item["flow_ids"])
+                item["evidence_ids"] = sorted({
+                    flow.evidence_id for flow in engine.flows.values()
+                    if flow.subject == subject and flow.id in flow_ids
+                })
+            signals.append(item)
+
+        unknowns = []
+        for key, dimension in report["dimensions"].items():
+            if dimension.get("missing", {}).get("none_recorded"):
+                unknowns.append(f"dimension_{key}:no_records")
+            if dimension.get("missing", {}).get("unknown_amounts"):
+                unknowns.append(f"dimension_{key}:unknown_amounts")
+            if dimension.get("missing", {}).get("unmeasured_value_flows"):
+                unknowns.append(f"dimension_{key}:unmeasured_value")
+        if not evidence_ids:
+            unknowns.append("no_evidence_ids_registered_for_subject")
+
+        status = ModuleStatus.INCOMPLETE if unknowns else ModuleStatus.COMPLETE
+        warnings = tuple(report["limitations"])
+        metadata = {
+            "schema": report["schema"],
+            "counts": report["counts"],
+            "dimensions": report["dimensions"],
+            "declaration_comparison": report["declaration_comparison"],
+            "candidate_chains": report["candidate_chains"],
+            "ai_comparison": report["ai_comparison"],
+            "next_steps": report["next_steps"],
+        }
+        return ModuleOutput(
+            module_id=self.module_id,
+            version=self.version,
+            status=status,
+            signals=tuple(signals),
+            evidence_ids=tuple(evidence_ids),
+            unknowns=tuple(sorted(set(unknowns))),
+            warnings=warnings,
+            metadata=metadata,
+        )
+
+    def execute(self, context: Any) -> Any:
+        """Compatibility alias; GRG itself calls analyze(context)."""
+        return self.analyze(context)
 
 if __name__ == "__main__":
     engine = Glitch360()
