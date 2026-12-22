@@ -23,23 +23,28 @@
     "versioned report to_dict and to_json"
   ],
   "integration_status": {
-    "continuity_integrity": "adapter present; contract tested with test double",
-    "mppe": "adapter present; contract tested with test double",
-    "pass_it_forward": "not integrated; callable adapter contract only",
-    "ai_glasses": "not integrated; callable adapter contract only",
+    "continuity_integrity": "registered by project bootstrap; explicit continuity.records required",
+    "mppe": "registered by project bootstrap; explicit mppe.engine and mppe.requests required",
+    "glitch360": "native ModuleOutput adapter registered by project bootstrap",
+    "humanity_lens": "live adapter for injected HumanityTimeline engine and claims",
+    "ai_glasses": "live adapter for injected AIGlasses engine; projections mapped to GRG observations",
+    "pass_it_forward": "not integrated; no PIF implementation or API contract found in repository",
+    "global_pattern_observatory": "batch bridge only; no crawler, source connector or autonomous ingestion",
     "free_will_agency": "DecisionGate protocol only; no live integration",
     "mathematical_dj": "SchedulerPort only; no live integration",
     "kai_operator": "not integrated",
-    "global_pattern_observatory": "not integrated",
-    "pigi": "no presentation adapter; JSON report can serve as a future input contract"
+    "pigi": "no presentation adapter; JSON report remains a possible input contract"
   },
   "limitations": [
+    "No live PIF implementation/API contract was found in the repository; PIF remains unintegrated.",
+    "Global Pattern Observatory adapter accepts an already-ingested batch only; it does not crawl or fetch sources.",
+    "Adapters require explicitly supplied runtime engines and data; registration does not imply data availability.",
     "Python worker threads that exceed timeout cannot be forcibly terminated safely and may continue in the background; process isolation is not implemented.",
     "max_observations is an analysis budget, not a guaranteed pre-ingestion memory cap.",
-    "no end-to-end integration test against live project modules was run",
-    "Python 3.10 runtime was not verified",
-    "matching evidence identifiers do not establish source independence",
-    "comparison_key semantics remain the responsibility of each adapter",
-    "no persistent storage, access control, retention or external action execution is implemented"
+    "End-to-end integration status depends on GitHub Actions execution for the current branch.",
+    "Python 3.10 runtime compatibility is not yet separately verified.",
+    "Matching evidence identifiers do not establish source independence.",
+    "Comparison-key semantics remain the responsibility of each adapter.",
+    "No persistent storage, access control, retention or external action execution is implemented."
   ]
 }
