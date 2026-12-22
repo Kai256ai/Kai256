@@ -19,7 +19,7 @@ grg_adapter.py exposes the existing HumanityTimeline through the Global Resonanc
 
 The adapter preserves the complete Humanity Lens report in ModuleOutput metadata, maps claim results to scoped GRG observations, maps Humanity Lens signals to GRG signal records, and carries evidence references forward. INSUFFICIENT_VISIBILITY remains epistemically UNKNOWN. Other claim verdicts are marked INTERPRETATION; they are not source authentication or global truth judgments.
 
-Run the integration tests from the repository root:
+Run the Humanity Lens integration tests from the repository root:
 
 \`\`\`sh
 python -m unittest discover -s tests -p 'test_humanity_lens_grg_adapter.py' -v
