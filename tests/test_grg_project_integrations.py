@@ -35,6 +35,7 @@ class ProjectIntegrationTests(unittest.TestCase):
         for module_id in ("continuity_integrity", "mppe", "ai_glasses",
                           "humanity_lens", "global_pattern_observatory"):
             self.assertEqual(outputs[module_id].status, ModuleStatus.UNKNOWN)
+        self.assertEqual(outputs["pass_it_forward"].status, ModuleStatus.NOT_CONFIGURED)
         self.assertNotEqual(report.run_status.value, "PARTIAL_ERROR")
 
     def test_ai_glasses_real_engine_maps_to_grg_observations(self):
