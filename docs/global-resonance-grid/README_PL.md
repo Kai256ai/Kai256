@@ -30,3 +30,22 @@ python global_resonance_grid.py
 Timeout nie zabija działającego wątku Pythona. Worker może nadal działać w tle; dla niezaufanych adapterów potrzebna jest izolacja procesowa. `max_observations` jest budżetem analizy rozbieżności, a nie twardym limitem pamięci przed ingestią. Adaptery Continuity i MPPE są przetestowane kontraktowo na doubles, nie end-to-end. PIF, AI Glasses, Free Will, Mathematical DJ, KaiOperator, PIGI i Global Pattern Observatory nie są w tej wersji zintegrowane live.
 
 Pełny opis odpowiedzialności, rozmieszczenia architektonicznego, modelu danych, statusów i ograniczeń znajduje się w `SPEC_PL.md`.
+
+## Bootstrap integracyjny projektu
+
+Uruchomienie przykładowego raportu z adapterami projektu:
+
+```python
+from tools.grg_project_integrations import build_project_grid, project_required_modules
+from global_resonance_grid import AnalysisContext
+
+grid = build_project_grid()
+context = AnalysisContext(
+    case_id="case-001", snapshot_id="snapshot-001", scope="project-audit",
+    required_modules=project_required_modules(),
+)
+report = grid.run(context)
+print(report.to_json())
+```
+
+Dane wejściowe dla silników przekazuje się jawnie w `AnalysisContext.inputs`: `continuity.records`, `mppe.engine` + `mppe.requests`, `ai_glasses.engine`, `humanity_lens.engine` + `humanity_lens.claims`, `observatory.batch`. Brak wejścia pozostaje UNKNOWN. Observatory batch nie pobiera danych samodzielnie.
