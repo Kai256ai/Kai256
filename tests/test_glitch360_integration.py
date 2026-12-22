@@ -21,6 +21,8 @@ class Glitch360IntegrationTests(unittest.TestCase):
             FlowKind.MONEY_IN, "ev-money", amount=5000, currency="EUR"))
         engine.add_flow(MoneyFlow("f-cost", "case-1", "platform", "users",
             FlowKind.COST_TRANSFER, "ev-cost", cost_bearer="users"))
+        engine.add_flow(MoneyFlow("f-demand", "case-1", "platform", "users",
+            FlowKind.DEMAND_SIGNAL, "ev-cost", meta={"markers": ["lock_in"]}))
         return engine
 
     def test_native_grg_registration_and_run(self):
