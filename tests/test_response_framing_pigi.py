@@ -52,7 +52,8 @@ class ResponseFramingTests(unittest.TestCase):
         report = {
             "schema": "kai256.global_resonance_grid.report.v1",
             "case_id": "case-1", "snapshot_id": "snapshot-1", "created_at": "2026-12-22T12:00:00+00:00",
-            "run_status": "INCOMPLETE", "planning_status": "NOT_REQUESTED", "scheduler_result": None,\n            "module_outputs": [{
+            "run_status": "INCOMPLETE", "planning_status": "NOT_REQUESTED", "scheduler_result": None,
+            "module_outputs": [{
                 "module_id": "x", "version": "1", "status": "UNKNOWN",
                 "signals": [], "observations": [], "evidence_ids": [],
                 "unknowns": ["not enough evidence"], "warnings": ["limited scope"],
