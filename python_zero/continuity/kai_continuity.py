@@ -9,7 +9,7 @@ import hashlib
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from kai256_core.time_standard import utc_now
 from pathlib import Path
 from typing import Callable, Iterable, Any
 
@@ -63,7 +63,7 @@ class LocalJournal:
 
     def append(self, kind: str, payload: dict[str, Any]) -> str:
         event = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": utc_now(),
             "kind": kind,
             "payload": payload,
         }
