@@ -1,6 +1,13 @@
 """KAI256 Humanity Lens v0.4 — deterministic, model-independent audit core."""
 from dataclasses import dataclass, asdict
 from enum import Enum
+import sys
+from pathlib import Path
+
+_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 from kai256_core.time_standard import normalize_utc, parse_utc
 import json
 from collections import defaultdict
