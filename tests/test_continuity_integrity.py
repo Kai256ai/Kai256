@@ -50,10 +50,12 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rec("a", at="2026-12-01T10:00:00")
 
-    def test_z_suffix_is_accepted(self):
+    def test_z_suffix_is_accepted_and_offsets_are_normalized(self):
         # K14: must work on Python 3.10 as well.
-        rec("a", at="2026-12-01T10:00:00Z")
-        rec("b", at="2026-12-01T10:00:00+01:00")
+        zulu = rec("a", at="2026-12-01T10:00:00Z")
+        offset = rec("b", at="2026-12-01T11:00:00+01:00")
+        self.assertEqual(zulu.observed_at, "2026-12-01T10:00:00+00:00")
+        self.assertEqual(offset.observed_at, "2026-12-01T10:00:00+00:00")
 
     def test_invalid_kind_is_rejected(self):
         # K16
