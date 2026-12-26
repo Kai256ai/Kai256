@@ -21,7 +21,9 @@ import json
 import unicodedata
 from collections import deque
 from dataclasses import dataclass, replace
-from datetime import datetime, timezone
+from datetime import datetime
+
+from kai256_core.time_standard import normalize_utc, parse_utc
 from enum import Enum
 from typing import Iterable, Optional
 
@@ -100,18 +102,8 @@ def _str_tuple(name: str, values: object) -> tuple[str, ...]:
 
 
 def _parse_time(name: str, value: object) -> datetime:
-    """ISO-8601 with an explicit offset or 'Z'. Returns aware UTC.
-    'Z' is rewritten to '+00:00' because datetime.fromisoformat on Python 3.10
-    does not accept the 'Z' suffix."""
-    text = _text(name, value, max_len=64)
-    normalized = text[:-1] + "+00:00" if text[-1] in ("Z", "z") else text
-    try:
-        parsed = datetime.fromisoformat(normalized)
-    except ValueError as exc:
-        raise ValueError(f"{name} must be ISO-8601") from exc
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise ValueError(f"{name} must include a timezone offset or Z")
-    return parsed.astimezone(timezone.utc)
+    """Parse an explicit-offset timestamp and return an aware UTC datetime."""
+    return parse_utc(value, name=name)
 
 
 def fingerprint(content: str) -> Optional[str]:
@@ -252,7 +244,10 @@ class EvidenceRecord:
         _text("source", self.source, max_len=256)
         _text("medium", self.medium, max_len=64)
         _text("locator", self.locator, max_len=1024)
-        _parse_time("observed_at", self.observed_at)
+        object.__setattr__(
+            self, "observed_at",
+            normalize_utc(self.observed_at, name="observed_at"),
+        )
         if not isinstance(self.content, str):
             raise TypeError("content must be str (may be empty)")
         object.__setattr__(
