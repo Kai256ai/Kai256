@@ -1,7 +1,7 @@
 """KAI256 Humanity Lens v0.4 — deterministic, model-independent audit core."""
 from dataclasses import dataclass, asdict
 from enum import Enum
-from datetime import datetime
+from kai256_core.time_standard import normalize_utc, parse_utc
 import json
 from collections import defaultdict
 
@@ -15,9 +15,7 @@ class Verdict(str, Enum):
 def check(s):
     if not isinstance(s,str) or not s.strip(): raise ValueError('nonempty string required')
 def timestamp(s):
-    d=datetime.fromisoformat(s.replace('Z','+00:00'))
-    if d.tzinfo is None: raise ValueError('timezone required')
-    return d
+    return parse_utc(s, name='observation timestamp')
 @dataclass(frozen=True)
 class Evidence:
     id: str; source_ref: str; verified: bool=False
@@ -30,7 +28,7 @@ class Observation:
     def __post_init__(self):
         for x in (self.id,self.subject,self.claim,self.participant,self.evidence,self.scope): check(x)
         if not isinstance(self.stage,Stage) or not isinstance(self.perspective,Perspective) or type(self.value) is not bool: raise TypeError('typed stage, perspective and boolean predicate required')
-        timestamp(self.at)
+        object.__setattr__(self, 'at', normalize_utc(self.at, name='observation timestamp'))
 @dataclass(frozen=True)
 class Flow:
     id: str; subject: str; source: str; target: str; kind: str; evidence: str
