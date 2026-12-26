@@ -6,7 +6,11 @@ The intelligence supplies meaning; this module preserves an auditable process tr
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from kai256_core.time_standard import utc_now
+try:
+    from kai256_core.time_standard import utc_now
+except ModuleNotFoundError:
+    # Also support the repository's standalone-module import mode.
+    from time_standard import utc_now
 from hashlib import sha256
 import json
 from pathlib import Path
