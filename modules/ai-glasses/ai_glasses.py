@@ -42,6 +42,8 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
+
+from kai256_core.time_standard import normalize_utc
 from enum import Enum
 from typing import Optional, Sequence, Union
 
@@ -281,13 +283,10 @@ class Projection:
         if self.material_ref is not None:
             _text("material_ref", self.material_ref, 256)
         if self.observed_at is not None:
-            _text("observed_at", self.observed_at, 64)
-            try:
-                parsed = datetime.fromisoformat(self.observed_at)
-            except ValueError as exc:
-                raise ValueError("observed_at must be ISO-8601") from exc
-            if parsed.tzinfo is None or parsed.utcoffset() is None:
-                raise ValueError("observed_at must include a UTC offset")
+            object.__setattr__(
+                self, "observed_at",
+                normalize_utc(self.observed_at, name="observed_at"),
+            )
 
 
 @dataclass(frozen=True)
