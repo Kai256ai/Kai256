@@ -6,7 +6,7 @@ The intelligence supplies meaning; this module preserves an auditable process tr
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from kai256_core.time_standard import utc_now
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -55,7 +55,7 @@ class KAI256:
             raise ValueError("status must be a non-empty string")
         previous = self._events[-1].event_hash if self._events else "GENESIS"
         payload = {"sequence": len(self._events) + 1,
-                   "timestamp": datetime.now(timezone.utc).isoformat(),
+                   "timestamp": utc_now(),
                    "kind": kind, "content": content, "source": source,
                    "status": status, "previous_hash": previous}
         digest = sha256(_canonical(payload).encode("utf-8")).hexdigest()
