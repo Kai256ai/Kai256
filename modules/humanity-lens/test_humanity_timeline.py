@@ -33,5 +33,11 @@ class Tests(unittest.TestCase):
         self.h.add_flow(Flow('f','s','user','platform','data','e')); self.h.add_flow(Flow('g','s','platform','model','data','e')); self.assertEqual(len(self.report()['graph']['candidate_paths']),1)
     def test_missing_evidence(self):
         with self.assertRaises(ValueError): self.add('a',Stage.IMMEDIATE,True,e='missing')
+    def test_observation_timestamp_is_normalized_to_utc(self):
+        row=Observation('utc','s','continuity','p',Perspective.USER,Stage.BASELINE,True,'e','2026-12-10T12:00:00+02:00','voice-v1')
+        self.assertEqual(row.at,'2026-12-10T10:00:00+00:00')
+    def test_naive_timestamp_is_rejected(self):
+        with self.assertRaises(ValueError):
+            Observation('naive','s','continuity','p',Perspective.USER,Stage.BASELINE,True,'e','2026-12-10T12:00:00','voice-v1')
     def test_json(self): self.assertEqual(self.h.to_json('s',[self.c]),self.h.to_json('s',[self.c]))
 if __name__=='__main__': unittest.main()
