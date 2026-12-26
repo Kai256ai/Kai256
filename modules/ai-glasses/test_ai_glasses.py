@@ -61,10 +61,13 @@ class ProjectionValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             proj("p1", value=float("nan"))
 
-    def test_naive_timestamp_is_refused_and_aware_accepted(self):
+    def test_timestamps_are_normalized_to_utc(self):
         with self.assertRaises(ValueError):
             proj("p1", observed_at="2026-01-01T10:00:00")
-        proj("p2", observed_at="2026-01-01T10:00:00+01:00")
+        local = proj("p2", observed_at="2026-01-01T10:00:00+01:00")
+        self.assertEqual(local.observed_at, "2026-01-01T09:00:00+00:00")
+        utc_z = proj("p3", observed_at="2026-01-01T09:00:00Z")
+        self.assertEqual(utc_z.observed_at, "2026-01-01T09:00:00+00:00")
 
     def test_duplicate_projection_id_is_rejected(self):
         g = engine()
