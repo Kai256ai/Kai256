@@ -136,6 +136,21 @@ class EquivalenceTests(unittest.TestCase):
         self.assertTrue(any("does not establish a shared causal mechanism" in item for item in result.limitations))
         self.assertEqual(result.status, ComparisonStatus.EQUIVALENT)
 
+    def test_mapping_discovery_preserves_commutative_ambiguity(self):
+        self.engine.add_model(model("a", "one", "x * y", [variable("x"), variable("y")]))
+        self.engine.add_model(model("b", "two", "a * b", [variable("a"), variable("b")]))
+        found = self.engine.discover_mappings("a", "b")
+        self.assertTrue(found.search_complete)
+        self.assertEqual(len(found.candidates), 2)
+        self.assertNotEqual(found.candidates[0].mapping, found.candidates[1].mapping)
+
+    def test_mapping_discovery_reports_search_budget(self):
+        self.engine.add_model(model("a", "one", "x + y", [variable("x"), variable("y")]))
+        self.engine.add_model(model("b", "two", "a + b", [variable("a"), variable("b")]))
+        found = self.engine.discover_mappings("a", "b", max_search=1)
+        self.assertFalse(found.search_complete)
+        self.assertEqual(found.mappings_examined, 1)
+
     def test_source_refs_and_assumptions_survive_into_result(self):
         self.engine.add_model(MathematicalModel("a", "one", "x + 1", (variable("x"),),
             "scalar", "unitless", ("paper:a",), ("x is positive",)))
