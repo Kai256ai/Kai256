@@ -5,6 +5,7 @@ A formal match is not proof of causal or real-world equivalence.
 """
 from __future__ import annotations
 import ast, hashlib, json, math
+from itertools import permutations
 from dataclasses import asdict, dataclass
 from enum import Enum
 from typing import Mapping, Sequence
@@ -82,6 +83,21 @@ class VariableMapping:
     left_name: str
     right_name: str
     def __post_init__(self): _text("left_name", self.left_name); _text("right_name", self.right_name)
+
+@dataclass(frozen=True)
+class MappingCandidate:
+    mapping: tuple[VariableMapping, ...]
+    contract_compatible: bool
+    contract_issues: tuple[str, ...] = ()
+
+@dataclass(frozen=True)
+class MappingDiscovery:
+    left_model_id: str
+    right_model_id: str
+    candidates: tuple[MappingCandidate, ...]
+    mappings_examined: int
+    search_complete: bool
+    note: str = ""
 
 @dataclass(frozen=True)
 class ProbeResult:
@@ -212,6 +228,37 @@ class CrossDomainMechanismRecognizer:
         mapping=tuple(mapping)
         if not all(isinstance(x,VariableMapping) for x in mapping): raise TypeError("mapping entries must be VariableMapping")
         return self._compare(self._models[left_id],self._models[right_id],mapping)
+    def discover_mappings(self,left_id,right_id,*,max_search=720,max_results=32):
+        """Enumerate syntactic mappings; preserve ambiguity instead of choosing a winner."""
+        if left_id not in self._models or right_id not in self._models: raise KeyError("both models must be registered")
+        for name,value in (("max_search",max_search),("max_results",max_results)):
+            if isinstance(value,bool) or not isinstance(value,int) or value<1: raise ValueError(f"{name} must be a positive integer")
+        left,right=self._models[left_id],self._models[right_id]
+        if len(left.variables)!=len(right.variables):
+            return MappingDiscovery(left_id,right_id,(),0,True,"Variable counts differ; no bijective mapping is possible.")
+        lt,rt=_parse(left.expression,{v.name for v in left.variables}),_parse(right.expression,{v.name for v in right.variables})
+        left_names=sorted(v.name for v in left.variables); right_names=sorted(v.name for v in right.variables)
+        total=math.factorial(len(left_names)); found=[]; examined=0; truncated=False
+        for candidate_names in permutations(right_names):
+            if examined>=max_search: break
+            examined+=1
+            mapping=tuple(VariableMapping(a,b) for a,b in zip(left_names,candidate_names))
+            if _canon(lt,{x.left_name:x.left_name for x in mapping}) != _canon(rt,{x.right_name:x.left_name for x in mapping}):
+                continue
+            lv={v.name:v for v in left.variables}; rv={v.name:v for v in right.variables}; issues=[]
+            for item in mapping:
+                a,b=lv[item.left_name],rv[item.right_name]
+                if (a.value_kind,a.unit)!=(b.value_kind,b.unit):
+                    issues.append(f"{a.name} ↔ {b.name}: {a.value_kind}/{a.unit} vs {b.value_kind}/{b.unit}")
+            if (left.output_kind,left.output_unit)!=(right.output_kind,right.output_unit):
+                issues.append("output kind/unit differs")
+            found.append(MappingCandidate(mapping,not issues,tuple(issues)))
+            if len(found)>=max_results:
+                truncated=True; break
+        complete=(examined==total and not truncated)
+        note="" if complete else f"Search bounded: examined {examined} of {total} possible bijections; candidate list may be incomplete."
+        return MappingDiscovery(left_id,right_id,tuple(found),examined,complete,note)
+
     def compare_all(self,mappings: Mapping[tuple[str,str],Sequence[VariableMapping]]):
         ids=sorted(self._models); pairs=[(ids[i],ids[j]) for i in range(len(ids)) for j in range(i+1,len(ids))]; out=[]
         for i,(a,b) in enumerate(pairs[:self.max_pairs]):
