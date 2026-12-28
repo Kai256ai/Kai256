@@ -47,7 +47,7 @@ The example reuses unit labels only to demonstrate the API. Real models require 
 - \`INCOMPLETE_BUDGET\`: pair budget exhausted.
 - \`INVALID_MODEL\`: expression validation failed.
 
-No aggregate confidence score is created. Numerical probes are deterministic diagnostics, not statistical sampling or proof.
+No aggregate confidence score is created. Numerical probes are deterministic diagnostics, not statistical sampling or proof. `discover_mappings()` enumerates bounded one-to-one syntactic mappings and retains multiple candidates when the structure is ambiguous; it never silently chooses one mapping.
 
 ## Expression grammar
 
