@@ -92,6 +92,12 @@ space.set_recognition(Recognition.PARTIAL)
 
 public_snapshot = space.snapshot()
 agency_hints = space.to_free_will_hints()
+
+# Optional sidecar integration (place this directory on PYTHONPATH).
+# from free_will_adapter import evaluate_with_advisory_self_observation
+# envelope = evaluate_with_advisory_self_observation(engine, context, space)
+# envelope.decision is the unchanged policy decision.
+# envelope.preferences contains advisory hints, not execution commands.
 ~~~
 
 ## Run tests
@@ -100,7 +106,7 @@ From this directory:
 
 ~~~bash
 python -m unittest discover -s tests -v
-python -m py_compile self_observation.py
+python -m py_compile self_observation.py free_will_adapter.py
 ~~~
 
 ## Cross-AI review
