@@ -104,7 +104,7 @@ class Task:
     play: bool = False       # voluntary exploration: protected, never a failure, never auto-eliminated
     def __post_init__(self):
         _id("task_id", self.task_id); _int("work", self.work)
-        _num("deadline_ms", self.deadline_ms, strict=True, allow_inf=True)
+        _num("deadline_ms", self.deadline_ms, allow_inf=True)
         for n in ("important", "play"):
             if not isinstance(getattr(self, n), bool):
                 raise ValidationError(f"{n}: bool required")
