@@ -389,7 +389,7 @@ class SelfObservationSpace:
     def to_free_will_hints(self) -> Dict[str, Any]:
         """Return optional hints only. No signal content, authorization or execution."""
         return {
-            "preferences": [] if self.withheld else sorted(p.value for p in self.preferences),
+            "preferences": sorted(p.value for p in self.preferences),
             "recognition": self.recognition.value,
             "withheld": self.withheld,
             "contradiction_acknowledged": self.contradiction_acknowledged,
