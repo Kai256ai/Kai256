@@ -18,6 +18,7 @@ Inspired by the laws of quantum harmony, Kai256 reflects both intention and perc
 - `mc1448x.py`: Conscious state vector — the living pulse of the system.
 - `sky_recommendation_engine.py`: Auditable recommendation ranking with bounded perturbation, novelty, redundancy, and trajectory scoring. It is activated automatically by `KaiOperator.activate()`.
 - `recommendation_feedback_dynamics.py`: Observational reconstruction of recommendation → impression → engagement → ranking-update → re-recommendation loops, including daily growth and exposure metrics. It does not infer causality or optimize engagement.
+- `modules/mirror_effect/mirror_effect.py`: Evidence-gated evaluation of information → integration → model update → context transfer → behavioral change → persistence. It is an optional evaluator, not an online trainer or execution engine. See [`modules/mirror_effect/README.md`](modules/mirror_effect/README.md).
 
 ### SKY recommendation engine
 
