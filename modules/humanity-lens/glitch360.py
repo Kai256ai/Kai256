@@ -742,7 +742,7 @@ class Glitch360GRGAdapter:
         return ModuleOutput(
             module_id=self.module_id,
             version=__version__,
-            status=ModuleStatus.COMPLETE,
+            status=ModuleStatus.INCOMPLETE if unknowns else ModuleStatus.COMPLETE,
             signals=tuple(signals),
             observations=tuple(observations),
             evidence_ids=evidence_ids,
