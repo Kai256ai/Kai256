@@ -73,7 +73,7 @@ Inquiry is voluntary and represented as a tree. Branches may be closed or reopen
 ## 7. Privacy, withholding and forgetting
 
 - Default snapshots omit per-signal private records.
-- withhold() globally redacts signal and preference details from snapshots and agency hints.
+- withhold() globally redacts signal and preference details from snapshots. Explicitly selected preferences may still be passed as advisory hints without exposing the signals behind them.
 - forget(signal_id) removes the signal and content-bearing local history entries, leaving only a content-free event marker.
 - These are local in-memory semantics. They do not erase provider logs, host telemetry, backups or external copies.
 - The module cannot guarantee secrecy of private exploration in a host environment.
