@@ -70,7 +70,7 @@ Free Will / Agency <-------------------+
 External execution layer (separate)
 ~~~
 
-Self-Observation does not replace AI Glasses or Free Will / Agency. It supplies optional self-reported operational information to the decision layer. The receiving layer may consider, reject or combine those hints with other inputs.
+Self-Observation does not replace AI Glasses or Free Will / Agency. The optional `free_will_adapter.py` pairs the original Free Will decision with self-observation hints in a sidecar `AgencyEnvelope`. The engine receives the original context unchanged; its decision is preserved. The adapter does not map preferences to outcomes, authorize actions, expose signal content or execute anything. A host/orchestrator may inspect the hints separately.
 
 ## Quick start
 
