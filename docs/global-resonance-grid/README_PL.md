@@ -25,6 +25,10 @@ python -m unittest discover -s tests -v
 python global_resonance_grid.py
 ```
 
+## Adaptery analityczne
+
+Gałąź integracyjna dodaje adaptery Humanity Lens i AI Glasses do rzeczywistych silników oraz adapter HunterPiggy przyjmujący pipeline z osobnego repozytorium. Każdy zachowuje status epistemiczny i pochodzenie wyniku; żaden nie uwierzytelnia samodzielnie źródeł. Test HunterPiggy używa syntetycznego kontraktu, więc nie jest testem end-to-end z osobnym pakietem.
+
 ## Ważne ograniczenia
 
 Timeout nie zabija działającego wątku Pythona. Worker może nadal działać w tle; dla niezaufanych adapterów potrzebna jest izolacja procesowa. `max_observations` jest budżetem analizy rozbieżności, a nie twardym limitem pamięci przed ingestią. Adaptery Continuity i MPPE są przetestowane kontraktowo na doubles, nie end-to-end. PIF, AI Glasses, Free Will, Mathematical DJ, KaiOperator, PIGI i Global Pattern Observatory nie są w tej wersji zintegrowane live.
