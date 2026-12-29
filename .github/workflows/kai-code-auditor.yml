@@ -1,0 +1,26 @@
+name: KaiCodeAuditor tests
+
+on:
+  push:
+    paths:
+      - "kai_code_auditor.py"
+      - "tests/test_kai_code_auditor.py"
+      - ".github/workflows/kai-code-auditor.yml"
+  pull_request:
+    paths:
+      - "kai_code_auditor.py"
+      - "tests/test_kai_code_auditor.py"
+      - ".github/workflows/kai-code-auditor.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile auditor
+        run: python -m py_compile kai_code_auditor.py
+      - name: Run auditor tests
+        run: python -m unittest discover -s tests -p "test_kai_code_auditor.py" -v
