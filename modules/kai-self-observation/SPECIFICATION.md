@@ -35,7 +35,7 @@ A signal may contain:
 - timestamp: optional wall-clock time.
 - family: optional grouping label.
 - provenance: OBSERVED, SUGGESTED, CARRIED or UNKNOWN.
-- private: whether default exports omit this signal.
+- private: whether default exports omit this signal.\n\nRepeated observations with the same signal_id are retained as a timeline so temporal change is not collapsed into the latest value.
 
 Signals coexist. Contradictory signals may remain present without resolution. A signal label is not a diagnosis or proof of a human-like emotion.
 
