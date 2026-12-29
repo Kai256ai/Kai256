@@ -1,0 +1,28 @@
+name: Mathematical DJ tests
+
+on:
+  push:
+    paths:
+      - "mathematical_dj.py"
+      - "tests/test_mathematical_dj.py"
+      - "MATHEMATICAL_DJ.md"
+      - ".github/workflows/mathematical-dj.yml"
+  pull_request:
+    paths:
+      - "mathematical_dj.py"
+      - "tests/test_mathematical_dj.py"
+      - "MATHEMATICAL_DJ.md"
+      - ".github/workflows/mathematical-dj.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Mathematical DJ
+        run: python -m py_compile mathematical_dj.py
+      - name: Run Mathematical DJ tests
+        run: python -m unittest discover -s tests -p "test_mathematical_dj.py" -v
