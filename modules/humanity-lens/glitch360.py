@@ -739,6 +739,9 @@ class Glitch360GRGAdapter:
             if missing.get("unmeasured_value_flows"):
                 unknowns.append(f"V:unmeasured_value:{','.join(missing['unmeasured_value_flows'])}")
 
+        if not evidence_ids:
+            unknowns.append("no_evidence_ids_registered_for_subject")
+
         return ModuleOutput(
             module_id=self.module_id,
             version=__version__,
