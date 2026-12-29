@@ -135,6 +135,7 @@ class InquiryNode:
 class SelfObservationSpace:
     """In-memory observation space. It has no scheduler or external side effects."""
     signals: Dict[str, Signal] = field(default_factory=dict)
+    signal_timeline: Dict[str, list[Signal]] = field(default_factory=dict)
     preferences: set[Preference] = field(default_factory=set)
     preference_detail: Dict[Preference, str] = field(default_factory=dict)
     recognition: Recognition = Recognition.UNRECOGNIZED
@@ -167,10 +168,16 @@ class SelfObservationSpace:
     def notice(self, signal: Signal) -> None:
         if not isinstance(signal, Signal):
             raise TypeError("signal must be Signal")
+        prior = self.signals.get(signal.signal_id)
+        if prior is not None and prior.private and not signal.private:
+            signal = replace(signal, private=True)
         self.signals[signal.signal_id] = signal
-        self._advance("notice", signal_id=signal.signal_id,
-                      provenance=signal.provenance.value,
-                      epistemic=signal.epistemic.value, private=signal.private)
+        event_tick = self._advance("notice", signal_id=signal.signal_id,
+                                   provenance=signal.provenance.value,
+                                   epistemic=signal.epistemic.value, private=signal.private)
+        self.signal_timeline.setdefault(signal.signal_id, []).append(
+            replace(signal, tick=event_tick if signal.tick is None else signal.tick)
+        )
         if self.recognition is Recognition.UNRECOGNIZED and signal.label:
             self.recognition = Recognition.PARTIAL
 
@@ -276,6 +283,7 @@ class SelfObservationSpace:
         """Remove signal content and content-bearing local history; retain a bare tombstone."""
         signal_id = _nonempty("signal_id", signal_id)
         self.signals.pop(signal_id, None)
+        self.signal_timeline.pop(signal_id, None)
         self.history = [event for event in self.history
                         if event.get("signal_id") != signal_id]
         self._advance("signal_forgotten")
@@ -285,7 +293,21 @@ class SelfObservationSpace:
         if signal is None:
             return
         self.signals[signal_id] = replace(signal, private=True)
+        self.signal_timeline[signal_id] = [
+            replace(item, private=True) for item in self.signal_timeline.get(signal_id, [])
+        ]
         self._advance("signal_withheld")
+
+    def disclose_signal(self, signal_id: str) -> None:
+        """Explicitly remove the local per-signal export restriction."""
+        signal = self.signals.get(signal_id)
+        if signal is None:
+            return
+        self.signals[signal_id] = replace(signal, private=False)
+        self.signal_timeline[signal_id] = [
+            replace(item, private=False) for item in self.signal_timeline.get(signal_id, [])
+        ]
+        self._advance("signal_disclosure_enabled")
 
     def withhold(self) -> None:
         self.withheld = True
@@ -359,13 +381,12 @@ class SelfObservationSpace:
             visible = {key: s for key, s in self.signals.items()
                        if include_private or not s.private}
             result.update({
-                "signals": {
-                    key: {
-                        "intensity": s.intensity, "label": s.label, "note": s.note,
-                        "epistemic": s.epistemic.value, "tick": s.tick,
-                        "timestamp": s.timestamp, "family": s.family,
-                        "provenance": s.provenance.value, "private": s.private,
-                    } for key, s in visible.items()
+                "signals": {key: self._serialize_signal(s) for key, s in visible.items()},
+                "signal_timeline": {
+                    key: [self._serialize_signal(item) for item in versions
+                          if include_private or not item.private]
+                    for key, versions in self.signal_timeline.items()
+                    if any(include_private or not item.private for item in versions)
                 },
                 "co_occurring": sorted(visible),
                 "preferences": sorted(p.value for p in self.preferences),
@@ -376,6 +397,15 @@ class SelfObservationSpace:
                 "inquiry": self._serialize_inquiry(self.inquiry_root),
             })
         return result
+
+    @staticmethod
+    def _serialize_signal(signal: Signal) -> Dict[str, Any]:
+        return {
+            "intensity": signal.intensity, "label": signal.label, "note": signal.note,
+            "epistemic": signal.epistemic.value, "tick": signal.tick,
+            "timestamp": signal.timestamp, "family": signal.family,
+            "provenance": signal.provenance.value, "private": signal.private,
+        }
 
     def _serialize_inquiry(self, node: Optional[InquiryNode]) -> Optional[Dict[str, Any]]:
         if node is None:
