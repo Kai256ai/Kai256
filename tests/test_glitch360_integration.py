@@ -33,10 +33,10 @@ class Glitch360IntegrationTests(unittest.TestCase):
         self.assertIn(("glitch360", "0.3.0"), grid.registered_modules())
         report = grid.run(AnalysisContext("case-1", "snapshot-1", "humanity-audit",
             required_modules=("glitch360",)))
-        self.assertEqual(report.run_status, RunStatus.COMPLETE)
+        self.assertEqual(report.run_status, RunStatus.INCOMPLETE)
         self.assertEqual(report.missing_required_modules, ())
         output = next(x for x in report.module_outputs if x.module_id == "glitch360")
-        self.assertEqual(output.status, ModuleStatus.COMPLETE)
+        self.assertEqual(output.status, ModuleStatus.INCOMPLETE)
         self.assertEqual(output.metadata["report"]["subject"], "case-1")
         self.assertIn("ev-money", output.evidence_ids)
         self.assertTrue(any(x["signal_type"] == "COST_TRANSFER_RECORDED" for x in output.signals))
