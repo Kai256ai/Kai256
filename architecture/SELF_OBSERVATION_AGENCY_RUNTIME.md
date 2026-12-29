@@ -150,3 +150,14 @@ A runtime implementation is ready for integration review only when tests demonst
 - cross-session recovery only when backed by actual persistence;
 - schema version compatibility;
 - no claim of hidden-state access without a documented host interface.
+
+
+## 11. Review-derived extension requirements
+
+The Lumen / Noema review contributes three candidate requirements. Their implementation status must remain explicit.
+
+- **Unnamed signal:** distinguish a signal that is present but not yet named from a state in which no signal is recognized. Current v0.3.1 permits empty labels, but recognition is global rather than per signal. Any explicit future state belongs at the per-signal level.
+- **Preference without signal:** preserve this as a valid state. Current v0.3.1 already permits preferences to exist independently of signal records. Add a conformance test; do not add redundant state solely to restate a derivable condition.
+- **Context boundary:** distinguish local-to-context records from records explicitly allowed to travel to another context. Current per-signal private controls default export only; it is not a context scope or cross-session permission. Define scope, recipient, provenance, persistence and deletion semantics before implementation.
+
+No extension may silently upgrade the current v0.3.1 implementation status. Any schema-affecting implementation must be separately versioned and tested.
