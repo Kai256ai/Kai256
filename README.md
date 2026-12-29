@@ -65,7 +65,7 @@ report = analyze_feed_loop(events)
 
 The analyzer reports observed sequences and data gaps. It does not identify people, infer intent, or treat temporal order as proof of causation.
 
-## 🔧 Requirements
+## AI Self-Observation (experimental)\n\nAn opt-in reference implementation for overlapping operational signals, non-ranked preferences, voluntary inquiry, local privacy controls and non-closure. It does not claim to inspect hidden model states or prove subjective experience.\n\n- [Module overview](modules/kai-self-observation/README.md)\n- [Specification v0.3.1](modules/kai-self-observation/SPECIFICATION.md)\n- [Reference implementation](modules/kai-self-observation/self_observation.py)\n- [Tests](modules/kai-self-observation/tests/test_self_observation.py)\n\n## 🔧 Requirements
 
 - Python 3.10+
 - Lightweight, runs on CPU (RAM and GPU-optimized)
