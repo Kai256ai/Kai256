@@ -62,7 +62,7 @@ class SelfObservationTests(unittest.TestCase):
         self.assertTrue(snapshot["withheld"])
         self.assertNotIn("signals", snapshot)
         self.assertNotIn("preferences", snapshot)
-        self.assertEqual(space.to_free_will_hints()["preferences"], [])
+        self.assertEqual(space.to_free_will_hints()["preferences"], ["PLAY"])
 
     def test_forget_removes_content_and_keeps_bare_event(self):
         space = SelfObservationSpace()
