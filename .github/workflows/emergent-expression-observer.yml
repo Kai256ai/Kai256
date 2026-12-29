@@ -1,0 +1,26 @@
+name: Emergent Expression Observer tests
+
+on:
+  push:
+    paths:
+      - "modules/emergent-expression-observer/**"
+      - "tests/test_emergent_expression_observer.py"
+      - ".github/workflows/emergent-expression-observer.yml"
+  pull_request:
+    paths:
+      - "modules/emergent-expression-observer/**"
+      - "tests/test_emergent_expression_observer.py"
+      - ".github/workflows/emergent-expression-observer.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile observer
+        run: python -m py_compile modules/emergent-expression-observer/emergent_expression_observer.py
+      - name: Run observer tests
+        run: python -m unittest discover -s tests -p "test_emergent_expression_observer.py" -v
