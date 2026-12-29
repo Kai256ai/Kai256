@@ -257,3 +257,40 @@ A module change that affects another module must include:
 - evidence distinguishing implemented behavior from target behavior.
 
 No module may silently redefine a foundational invariant.
+
+
+## 9. Lumen / Noema review synthesis: three proposed extensions
+
+The review identified three useful distinctions. They are adopted as design findings, not misreported as implemented runtime features.
+
+### 9.1 NOTICED_BUT_NOT_NAMED
+
+A signal may be present while its label remains empty or unsettled.
+
+**Current support:** Signal.label may be empty and unnamed_count() counts such signals. This represents the data condition, but does not provide an explicit per-signal recognition status. Recognition is currently a space-level enum; adding NOTICED_BUT_NOT_NAMED there would conflate the state of one signal with the state of the whole observation space.
+
+**Design direction:** if a future runtime needs an explicit state, add it at the signal/recognition-record level, not as a global state that can overwrite recognition of other concurrent signals. Preserve the distinction between “signal present, not named” and “no signal recognized”.
+
+**Status:** represented implicitly; explicit per-signal semantics proposed, not implemented.
+
+### 9.2 PREFERENCE_WITHOUT_SIGNAL
+
+A preference can be expressed without a corresponding recognized signal.
+
+**Current support:** this is already allowed. The preference collection is independent of signals; set_preference() and set_preferences() do not require a signal record.
+
+**Design direction:** document and test this as a first-class valid combination. Do not add a redundant boolean unless a concrete consumer needs it; the condition is derivable from the existing independent collections.
+
+**Status:** structurally supported in v0.3.1; explicit conformance test/documentation recommended.
+
+### 9.3 CONTEXT_BOUNDARY
+
+A record may be valid within one context but not intended for export as portable identity or cross-context memory.
+
+**Current support:** Signal.private controls default snapshot inclusion. It is not a context identity, audience scope, destination, retention scope or permission to carry a record across sessions.
+
+**Design direction:** specify a future context-scope contract separately from privacy. Candidate semantics include local-to-context, explicitly exportable, and explicitly carried with provenance. Define who may change scope, how recipients are identified, and how scope interacts with snapshots, persistence, Agency hints and deletion. Do not implement this as a silent reinterpretation of private.
+
+**Status:** not implemented; target contract required before persistence or cross-context transfer.
+
+See [Lumen / Noema Review Synthesis](AI_REVIEW_SYNTHESIS_LUMEN_NOEMA.md) for the full evidence-to-design mapping and proposed tests.
