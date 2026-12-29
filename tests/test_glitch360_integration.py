@@ -59,6 +59,16 @@ class Glitch360IntegrationTests(unittest.TestCase):
         self.assertIn("hl-ev", output.evidence_ids)
         self.assertIn("hl-flow", output.metadata["report"]["dimensions"]["M"]["missing"]["unknown_amounts"])
 
+
+    def test_missing_source_records_are_incomplete_not_complete(self):
+        grid = GlobalResonanceGrid()
+        register_glitch360(grid, Glitch360())
+        report = grid.run(AnalysisContext("empty-case", "snapshot-empty", "audit"))
+        output = next(x for x in report.module_outputs if x.module_id == "glitch360")
+        self.assertEqual(output.status, ModuleStatus.INCOMPLETE)
+        self.assertTrue(output.unknowns)
+        self.assertIn("no_evidence_ids_registered_for_subject", output.unknowns)
+
     def test_missing_engine_becomes_grg_module_error(self):
         from glitch360 import Glitch360GRGAdapter
         grid = GlobalResonanceGrid()
