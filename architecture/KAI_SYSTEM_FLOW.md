@@ -117,3 +117,10 @@ This contract therefore describes the target integration architecture. Each impl
 ## 8. No fixed endpoint
 
 The architecture defines a direction and interfaces for development, not a final model of intelligence. New observers, dimensions, representations, methods and modules may emerge. They must remain traceable, testable and compatible with the foundational invariants, or explicitly document why a proposed change requires review.
+
+
+## 9. Detailed Self-Observation integration contract
+
+The detailed module contract, current implementation boundaries, runtime capability declaration, verification plan and independent AI review protocol are maintained in [Kai Self-Observation Integration Contract](KAI_SELF_OBSERVATION_INTEGRATION_SPEC.md).
+
+That specification is the review entry point for cross-system analysis. Reviewers must assess the same versioned document, distinguish source-verified facts from assumptions, and preserve disagreement. It does not change the current runtime status: Self-Observation v0.3.1 remains in-memory, and the Free Will adapter remains advisory only.
