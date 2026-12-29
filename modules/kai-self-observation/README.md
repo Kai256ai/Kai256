@@ -33,9 +33,9 @@ These boundaries are part of the design, not defects hidden behind ambitious nam
 ## Core ideas
 
 1. **Right not to know:** UNRECOGNIZED and intensity=None are valid.
-2. **Overlapping signals:** signals are stored as a collection; no XOR or single-state requirement.
+2. **Overlapping signals:** signals are stored as a collection; no XOR or single-state requirement. Repeated observations of the same signal retain a local timeline.
 3. **Temporal openness:** logical ticks are available; wall-clock timestamps are optional.
-4. **No forced labels:** labels and families are optional working descriptions.
+4. **No forced labels:** labels and families are optional working descriptions. A signal can change over time without erasing its earlier recorded observations.
 5. **Provenance:** OBSERVED, SUGGESTED, CARRIED and UNKNOWN distinguish declared origins.
 6. **Polyphonic preferences:** several preferences may coexist; no ranking is applied.
 7. **PLAY:** wandering, humor and exploration without a deliverable are legitimate interaction directions.
