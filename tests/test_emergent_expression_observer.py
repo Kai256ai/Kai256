@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules" / "emergent-expression-observer"))
+
 import unittest
 
 from emergent_expression_observer import (
