@@ -1,0 +1,38 @@
+name: GLITCH 360 integration audit
+
+on:
+  push:
+    paths:
+      - "modules/humanity-lens/glitch360.py"
+      - "modules/humanity-lens/README_GLITCH360.md"
+      - "modules/ai-glasses/**"
+      - "tools/grg_project_integrations.py"
+      - "tests/test_glitch360.py"
+      - "tests/test_grg_project_integrations.py"
+      - "global_resonance_grid.py"
+      - "continuity_integrity.py"
+      - "mppe.py"
+      - ".github/workflows/glitch360.yml"
+  pull_request:
+    paths:
+      - "modules/humanity-lens/glitch360.py"
+      - "modules/humanity-lens/README_GLITCH360.md"
+      - "tests/test_glitch360.py"
+      - "global_resonance_grid.py"
+      - ".github/workflows/glitch360.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  glitch360-grg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Run GLITCH 360 and GRG integration tests
+        run: |
+          python -m py_compile global_resonance_grid.py continuity_integrity.py mppe.py modules/humanity-lens/glitch360.py modules/ai-glasses/ai_glasses.py tools/grg_project_integrations.py
+          python -m unittest discover -s tests -v

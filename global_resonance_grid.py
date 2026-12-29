@@ -346,7 +346,11 @@ class ContinuityIntegrityAdapter:
 
     def analyze(self, context: AnalysisContext) -> ModuleOutput:
         if "continuity.records" not in context.inputs:
-            raise AdapterError("missing context input: continuity.records")
+            return ModuleOutput(
+                self.module_id, self.version, ModuleStatus.UNKNOWN,
+                unknowns=("missing_input:continuity.records",),
+                warnings=("Continuity engine is registered; no records were supplied for this run.",),
+            )
         records = context.inputs["continuity.records"]
         declarations = context.inputs.get("continuity.declarations", ())
         config = context.inputs.get("continuity.config")
@@ -392,7 +396,12 @@ class MPPEAdapter:
         engine = context.inputs.get("mppe.engine")
         requests = context.inputs.get("mppe.requests")
         if engine is None or requests is None:
-            raise AdapterError("mppe.engine and mppe.requests are required")
+            missing = "mppe.engine" if engine is None else "mppe.requests"
+            return ModuleOutput(
+                self.module_id, self.version, ModuleStatus.UNKNOWN,
+                unknowns=(f"missing_input:{missing}",),
+                warnings=("MPPE adapter is registered; no live engine/request batch was supplied.",),
+            )
         results: list[Any] = []
         for request in requests:
             if not isinstance(request, Mapping):
