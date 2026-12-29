@@ -1,0 +1,45 @@
+name: GLITCH 360 integration
+on:
+  push:
+    paths:
+      - 'global_resonance_grid.py'
+      - 'modules/humanity-lens/**'
+      - 'tests/test_glitch360_integration.py'
+      - '.github/workflows/glitch360.yml'
+  pull_request:
+    paths:
+      - 'global_resonance_grid.py'
+      - 'modules/humanity-lens/**'
+      - 'tests/test_glitch360_integration.py'
+      - '.github/workflows/glitch360.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile GLITCH and GRG
+        run: python -m py_compile global_resonance_grid.py modules/humanity-lens/glitch360.py
+      - name: KaiSnake static inventory diagnostics
+        continue-on-error: true
+        run: |
+          python tools/kaisnake.py . > kaisnake-report.json || true
+          python - <<'PY'
+          import json
+          report = json.load(open("kaisnake-report.json", encoding="utf-8"))
+          print(json.dumps({
+              "syntax_errors": report.get("syntax_errors", []),
+              "unresolved_import_count": len(report.get("unresolved_imports", [])),
+              "unreferenced_candidates": report.get("unreferenced_candidates", []),
+          }, indent=2, ensure_ascii=False))
+          PY
+      - name: Run Humanity Lens and GLITCH unit tests
+        env:
+          PYTHONPATH: modules/humanity-lens:.
+        run: python -m unittest discover -s modules/humanity-lens -p 'test_*.py' -v
+      - name: Run GLITCH 360 end-to-end GRG integration tests
+        env:
+          PYTHONPATH: modules/humanity-lens:.
+        run: python -m unittest discover -s tests -p 'test_glitch360_integration.py' -v
