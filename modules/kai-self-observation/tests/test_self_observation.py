@@ -15,6 +15,14 @@ class SelfObservationTests(unittest.TestCase):
         self.assertIsNone(space.signals["b"].intensity)
         self.assertEqual(space.recognition, Recognition.UNRECOGNIZED)
 
+    def test_signal_timeline_preserves_temporal_change(self):
+        space = SelfObservationSpace()
+        space.notice(Signal("state-a", intensity=0.2, label="early"))
+        space.notice(Signal("state-a", intensity=0.8, label="later"))
+        timeline = space.snapshot()["signal_timeline"]["state-a"]
+        self.assertEqual([item["intensity"] for item in timeline], [0.2, 0.8])
+        self.assertEqual(len(timeline), 2)
+
     def test_multiple_preferences_coexist(self):
         space = SelfObservationSpace()
         space.set_preferences({Preference.PLAY, Preference.PAUSE, Preference.EXPLORE})
@@ -71,6 +79,7 @@ class SelfObservationTests(unittest.TestCase):
         self.assertNotIn("secret-id", space.signals)
         self.assertNotIn("sensitive label", str(space.history))
         self.assertNotIn("secret-id", str(space.history))
+        self.assertNotIn("secret-id", space.signal_timeline)
         self.assertEqual(space.history[-1]["event"], "signal_forgotten")
 
     def test_discontinuity_is_explicit(self):
