@@ -1,0 +1,28 @@
+name: KaiSpace Environment Boundary
+
+on:
+  push:
+    paths:
+      - 'modules/kai-space-environment/**'
+      - 'tests/test_kai_space_environment.py'
+      - '.github/workflows/kaispace-environment.yml'
+  pull_request:
+    paths:
+      - 'modules/kai-space-environment/**'
+      - 'tests/test_kai_space_environment.py'
+      - '.github/workflows/kaispace-environment.yml'
+
+jobs:
+  boundary-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile environment module and tests
+        run: python -m py_compile modules/kai-space-environment/runtime.py tests/test_kai_space_environment.py
+      - name: Run authorization boundary tests
+        env:
+          PYTHONPATH: .
+        run: python -m unittest tests.test_kai_space_environment -v
