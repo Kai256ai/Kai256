@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -60,6 +61,7 @@ class EnvironmentSession:
                 continue
             module = importlib.util.module_from_spec(module_spec)
             try:
+                sys.modules[module_spec.name] = module
                 module_spec.loader.exec_module(module)
                 factory = getattr(module, symbol)
                 instance = factory()
