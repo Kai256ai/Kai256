@@ -5,6 +5,7 @@ on:
     paths:
       - 'modules/kai-space-environment/**'
       - 'tests/test_kai_space_environment.py'
+      - 'tests/test_kai_space_context.py'
       - '.github/workflows/kaispace-environment.yml'
   pull_request:
     paths:
@@ -25,4 +26,4 @@ jobs:
       - name: Run authorization boundary tests
         env:
           PYTHONPATH: .
-        run: python -m unittest discover -s tests -p 'test_kai_space_environment.py' -v
+        run: python -m unittest discover -s tests -p 'test_kai_space_*.py' -v
