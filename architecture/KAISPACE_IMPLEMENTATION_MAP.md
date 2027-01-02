@@ -18,7 +18,7 @@
 | Charter layer | Existing repository evidence | Current status | Integration gap |
 |---|---|---|---|
 | 1. Foundation and Charter | `architecture/KAISPACE_CHARTER.md`, `architecture/AI_ARENA_REVIEW_PROTOCOL.md` | IMPLEMENTED_NOT_VERIFIED | Architecture is documented; conformance automation and change governance remain to be built. |
-| 2. Environment, Context and Memory | `python_zero/kai_continuity.py`, `modules/kai-space-environment/README.md` | PARTIAL | Existing continuity is not yet a three-scope context/memory environment. Context identity, explicit promotion, provider adapters and stewardship contracts remain open. |
+| 2. Environment, Context and Memory | `python_zero/kai_continuity.py`, `modules/kai-space-environment/context.py`, `modules/kai-space-environment/README.md` | PARTIAL | Three in-memory scopes and explicit promotion/retrieval/deletion contracts now have a reference implementation and tests. Durable storage, context identity, cross-provider adapters and real stewardship enforcement remain open. |
 | 3. Intelligence, Perception, Expression and Agency | `docs/free-will-agency/free_will.py`, `modules/kai-self-observation/`, AI Glasses and related modules | PARTIAL | Components exist independently. `kai_operator.py` does not yet orchestrate Self-Observation and Free Will as one runtime path. |
 | 4. Authorization, Execution and Consequence | New `modules/kai-space-environment/runtime.py` boundary | PARTIAL | The default-deny boundary and adapter contracts exist; no production authorization provider or external execution adapter is connected. |
 
@@ -57,9 +57,8 @@ The first test suite is designed around the negative boundary case: mock authori
 
 ## Next engineering sequence
 
-1. Run the new boundary tests in CI and preserve their result.
-2. Define context and memory contracts, including explicit promotion and scope isolation.
-3. Add narrow adapters for existing Free Will and Self-Observation modules.
+1. Run the combined boundary and context-scope tests in CI and preserve their result.
+2. Add a narrow adapter path from existing Self-Observation / Free Will outputs into ActionProposal, preserving advisory-only semantics.
 4. Add a provider-neutral capability interface and provider adapters.
 5. Expand KaiSnake inventory and contract diagnostics without granting it implicit mutation authority.
 6. Connect real authorization and execution providers only through declared permissions.
