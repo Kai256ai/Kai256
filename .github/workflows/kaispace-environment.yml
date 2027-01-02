@@ -4,6 +4,14 @@ on:
   push:
     paths:
       - 'modules/kai-space-environment/**'
+      - 'modules/kai_space_environment/**'
+      - 'modules/kai-self-observation/**'
+      - 'modules/emergent-expression-observer/**'
+      - 'tests/test_kai_space_composition.py'
+      - 'modules/kai_space_environment/**'
+      - 'modules/kai-self-observation/**'
+      - 'modules/emergent-expression-observer/**'
+      - 'tests/test_kai_space_composition.py'
       - 'tests/test_kai_space_environment.py'
       - 'tests/test_kai_space_context.py'
       - '.github/workflows/kaispace-environment.yml'
@@ -23,7 +31,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile environment modules and tests
-        run: python -m py_compile modules/kai-space-environment/runtime.py modules/kai-space-environment/context.py tests/test_kai_space_environment.py tests/test_kai_space_context.py
+        run: python -m py_compile modules/kai-space-environment/runtime.py modules/kai-space-environment/context.py modules/kai_space_environment/epigenetic_environment.py modules/kai-self-observation/self_observation.py modules/emergent-expression-observer/emergent_expression_observer.py tests/test_kai_space_environment.py tests/test_kai_space_context.py tests/test_kai_space_composition.py
       - name: Run environment conformance tests
         env:
           PYTHONPATH: .
