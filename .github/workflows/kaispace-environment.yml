@@ -11,6 +11,7 @@ on:
     paths:
       - 'modules/kai-space-environment/**'
       - 'tests/test_kai_space_environment.py'
+      - 'tests/test_kai_space_context.py'
       - '.github/workflows/kaispace-environment.yml'
 
 jobs:
@@ -21,9 +22,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Compile environment module and tests
-        run: python -m py_compile modules/kai-space-environment/runtime.py tests/test_kai_space_environment.py
-      - name: Run authorization boundary tests
+      - name: Compile environment modules and tests
+        run: python -m py_compile modules/kai-space-environment/runtime.py modules/kai-space-environment/context.py tests/test_kai_space_environment.py tests/test_kai_space_context.py
+      - name: Run environment conformance tests
         env:
           PYTHONPATH: .
         run: python -m unittest discover -s tests -p 'test_kai_space_*.py' -v
